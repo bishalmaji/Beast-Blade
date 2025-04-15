@@ -1,0 +1,232 @@
+
+
+import 'dart:math';
+import 'package:clash_duo/core/constants.dart';
+import 'package:clash_duo/core/controllers/game_controller.dart';
+import 'package:flame/game.dart';
+import 'package:flame/components.dart';
+import 'package:flame/events.dart';
+import 'package:flame/particles.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+import 'components/fruit.dart';
+import 'components/knife.dart';
+import 'components/slice.dart';
+import 'components/slice_line.dart' as slice_line;
+
+class FruitNinjaGame extends FlameGame with PanDetector {
+  final double horizontalPadding = AppConstants.horizontalPadding;
+
+  final GameController gameController = Get.find();
+  final List<Fruit> fruits = [];
+  final Random _random = Random();
+  late KnifeComponent knife;
+
+  @override
+  Future<void> onLoad() async {
+    await images.loadAll([
+      ...AppConstants.animalAssets,
+      ...AppConstants.animalCutAssets.values,
+      'knife.png',
+      AppConstants.bombImage,
+    ]);
+
+    knife = KnifeComponent();
+    add(knife);
+
+    add(TimerComponent(
+      period: 1.5,
+      repeat: true,
+      onTick: _spawn,
+    ));
+  }
+
+  void _spawn() {
+    if (_random.nextDouble() < 0.2) {
+      _spawnBomb();
+    } else {
+      _spawnAnimal();
+    }
+  }
+
+  void _spawnAnimal() {
+    final assetPath = AppConstants.animalAssets[
+    _random.nextInt(AppConstants.animalAssets.length)];
+
+    final fruit = Fruit(
+
+      position: Vector2(
+        horizontalPadding + _random.nextDouble() * (size.x - 2 * horizontalPadding),
+        size.y + 100, // Start higher for larger objects
+      ),
+      velocity: Vector2(
+        (_random.nextDouble() - 0.5) * 250, // Wider spread
+        -_random.nextDouble() * 600 - 400, // Higher throw
+      ),
+      type: assetPath,
+    );
+    add(fruit);
+    fruits.add(fruit);
+  }
+
+  void _spawnBomb() {
+    final bomb = Fruit(
+
+      position: Vector2(
+        horizontalPadding + _random.nextDouble() * (size.x - 2 * horizontalPadding),
+        size.y + 100,
+      ),
+      velocity: Vector2(
+        (_random.nextDouble() - 0.5) * 250,
+        -_random.nextDouble() * 600 - 400,
+      ),
+      type: AppConstants.bombImage,
+      isBomb: true,
+    );
+    add(bomb);
+    fruits.add(bomb);
+  }
+
+  @override
+  void onPanUpdate(DragUpdateInfo info) {
+    final touchPosition = info.eventPosition.widget;
+    knife.updatePosition(touchPosition);
+    _checkSlice(touchPosition);
+  }
+
+  void _checkSlice(Vector2 position) {
+    for (final fruit in fruits.toList()) {
+      if (fruit.containsPoint(position)) {
+        _sliceFruit(fruit, position);
+      }
+    }
+  }
+
+  void _sliceFruit(Fruit fruit, Vector2 position) async {
+    if (fruit.isBomb) {
+      _handleBombSlice(fruit, position);
+    } else {
+      _handleAnimalSlice(fruit, position);
+    }
+  }
+
+  void _handleAnimalSlice(Fruit fruit, Vector2 position) async {
+    await fruit.ensureLoaded();
+    fruit.removeFromParent();
+    fruits.remove(fruit);
+
+    addAll(_createSlices(fruit));
+    add(slice_line.SliceLine(position.clone()));
+    _createSliceParticles(position);
+
+    gameController.increaseScore(fruit.type);
+    gameController.playSliceSound(fruit.type);
+    _createSlashEffect(position);
+  }
+
+  void _handleBombSlice(Fruit fruit, Vector2 position) async {
+    fruit.removeFromParent();
+    fruits.remove(fruit);
+
+    // Bomb explosion effect
+    add(ParticleSystemComponent(
+      particle: Particle.generate(
+        count: 30,
+        generator: (i) => AcceleratedParticle(
+          acceleration: Vector2(0, 100),
+          speed: Vector2(
+            _random.nextDouble() * 400 - 200,
+            -_random.nextDouble() * 400,
+          ),
+          position: position.clone(),
+          child: CircleParticle(
+            radius: 3,
+            paint: Paint()..color = Colors.black,
+          ),
+        ),
+      ),
+    ));
+
+    gameController.deductBombPenalty();
+    gameController.playExplosionSound();
+  }
+  void _createSliceParticles(Vector2 position) {
+    add(ParticleSystemComponent(
+      particle: Particle.generate(
+        count: 15,
+        generator: (i) => AcceleratedParticle(
+          acceleration: Vector2(0, 100),
+          speed: Vector2(
+            _random.nextDouble() * 200 - 100,
+            -_random.nextDouble() * 200,
+          ),
+          position: Vector2.zero(),
+          child: CircleParticle(
+            radius: 2,
+            paint: Paint()..color = Colors.red,
+          ),
+        ),
+      ),
+      position: position.clone(),
+    ));
+  }
+
+  List<FruitSlice> _createSlices(Fruit fruit) {
+    if (fruit.isBomb) return [];
+
+    final cutPath = AppConstants.animalCutAssets[fruit.type]!;
+    final cutSprite = Sprite(images.fromCache(cutPath));
+
+    return [
+      FruitSlice(
+        position: fruit.position.clone()..x -= 10,
+        velocity: Vector2(-200, -300),
+        sprite: cutSprite,
+        angularSpeed: -5,
+      ),
+      FruitSlice(
+        position: fruit.position.clone()..x += 10,
+        velocity: Vector2(200, -300),
+        sprite: cutSprite,
+        angularSpeed: 5,
+      ),
+    ];
+  }
+
+  void _createSlashEffect(Vector2 position) {
+    add(ParticleSystemComponent(
+      particle: Particle.generate(
+        count: 5,
+        lifespan: 0.3,
+        generator: (i) => AcceleratedParticle(
+          acceleration: Vector2(0, 100),
+          speed: Vector2(
+            _random.nextDouble() * 100 - 50,
+            -_random.nextDouble() * 100,
+          ),
+          position: position.clone(),
+          child: CircleParticle(
+            radius: 3,
+            paint: Paint()..color = Colors.red,
+          ),
+        ),
+      ),
+    ));
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    fruits.removeWhere((fruit) {
+      if (fruit.position.y > size.y + 100) {
+        // Deduct life only for 5 lives mode when missing animals
+        if (!fruit.isBomb && gameController.gameType == GameType.fiveLives) {
+          gameController.deductLife();
+        }
+        fruit.removeFromParent();
+        return true;
+      }
+      return false;
+    });
+  }}

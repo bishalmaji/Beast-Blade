@@ -1,0 +1,2 @@
+/Users/bishal/StudioProjects/clash_duo/android/app/.cxx/Debug/5c1g1rs1/x86_64/CMakeFiles/edit_cache.dir
+/Users/bishal/StudioProjects/clash_duo/android/app/.cxx/Debug/5c1g1rs1/x86_64/CMakeFiles/rebuild_cache.dir
