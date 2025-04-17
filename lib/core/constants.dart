@@ -12,7 +12,6 @@ class AppConstants {
     insectImage: 50,  // Lowest score
   };
 
-  static const int bombPenalty = -300;
 
   static const String pigImage = 'pig.png';
   static const String horseImage = 'horse.png';
@@ -52,13 +51,10 @@ class AppConstants {
     insectImage: insectSound,
   };
 
-  // Update game types
   static const int initialThreeLives = 3;
-  static const int initialFiveLives = 5;
   static const double horizontalPadding = 15;
 
   //for sharedpref
-
   static const String bruteNinjaHighScore="Hard";
 
 }

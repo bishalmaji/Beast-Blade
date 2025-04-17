@@ -2,11 +2,24 @@ import 'package:clash_duo/widgets/main_menu2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'core/controllers/game_controller.dart';
+import 'core/controllers/leaderboard_controller.dart';
 import 'widgets/main_menu.dart';
 
+// void main() async {
+//   WidgetsFlutterBinding.ensureInitialized();
+//   Get.put(GameController());
+//
+//   runApp(
+//     GetMaterialApp(
+//       debugShowCheckedModeBanner: false,
+//       home: AppLifecycleWrapper(child: MainMenu2()),
+//     ),
+//   );
+// }
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   Get.put(GameController());
+  Get.put(LeaderboardController());
 
   runApp(
     GetMaterialApp(

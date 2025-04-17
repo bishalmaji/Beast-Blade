@@ -115,9 +115,7 @@ class GameHUD extends StatelessWidget {
   }
 
   Widget _buildLivesIndicator(GameController controller) {
-    final totalLives = controller.gameType == GameType.fiveLives
-        ? AppConstants.initialFiveLives
-        : AppConstants.initialThreeLives;
+    final totalLives = AppConstants.initialThreeLives;
 
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),

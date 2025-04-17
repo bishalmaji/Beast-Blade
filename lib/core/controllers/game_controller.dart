@@ -115,9 +115,7 @@ class GameController extends GetxController {
   void resetGame() {
     _countdownTimer?.cancel();
     score.value = 0;
-    lives.value = gameType == GameType.fiveLives
-        ? AppConstants.initialFiveLives
-        : AppConstants.initialThreeLives;
+    lives.value =  AppConstants.initialThreeLives;
     timeLeft.value = 300;
     gameState.value = GameState.playing;
     _autoPaused = false;
