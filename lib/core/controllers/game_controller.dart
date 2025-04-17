@@ -1,7 +1,3 @@
-
-
-
-
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -43,11 +39,11 @@ class GameController extends GetxController {
   String _getModeName(GameType type) {
     switch (type) {
       case GameType.timeBased:
-        return 'Time Based';
+        return 'No Limit';
       case GameType.threeLives:
-        return '3 Lives';
+        return 'Hard';
       case GameType.fiveLives:
-        return '5 Lives';
+        return 'Easy';
     }
   }
 
@@ -103,9 +99,9 @@ class GameController extends GetxController {
 
   void resumeGame() {
     gameState.value = GameState.playing;
-    // if (gameType == GameType.timeBased) {
-    //   _startCountdownTimer();
-    // }
+    if (gameType == GameType.timeBased) {
+      _startCountdownTimer();
+    }
   }
 
   void endGame() async {
@@ -119,17 +115,16 @@ class GameController extends GetxController {
   void resetGame() {
     _countdownTimer?.cancel();
     score.value = 0;
-    // lives.value = gameType == GameType.fiveLives
-    //     ? AppConstants.initialFiveLives
-    //     : AppConstants.initialThreeLives;
-    lives.value=AppConstants.initialThreeLives;
+    lives.value = gameType == GameType.fiveLives
+        ? AppConstants.initialFiveLives
+        : AppConstants.initialThreeLives;
     timeLeft.value = 300;
     gameState.value = GameState.playing;
     _autoPaused = false;
 
-    // if (gameType == GameType.timeBased) {
-    //   _startCountdownTimer();
-    // }
+    if (gameType == GameType.timeBased) {
+      _startCountdownTimer();
+    }
   }
 
   void increaseScore(String animalType) {
@@ -151,16 +146,6 @@ class GameController extends GetxController {
     }
   }
 
-  // Update deductBombPenalty
-  void deductBombPenalty() {
-    if (gameType == GameType.threeLives || gameType == GameType.fiveLives) {
-      deductLife();
-    } else {
-      score.value += AppConstants.bombPenalty;
-    }
-    score.value = score.value.clamp(0, 999999);
-  }
-
   Future<void> playSliceSound(String animalType) async {
     final sound = AppConstants.animalSoundAssets[animalType];
     if (sound != null) {
@@ -171,12 +156,5 @@ class GameController extends GetxController {
   Future<void> playExplosionSound() async {
     await audioPlayer.play(AssetSource(AppConstants.explosionSound));
   }
-  // void increaseScore(String animalType) {
-  //   final points = AppConstants.animalScores[animalType] ?? 0;
-  //   score.value += points;
-  // }
-  //
-  // void deductBombPenalty() {
-  //   score.value += AppConstants.bombPenalty;
-  // }
+
 }

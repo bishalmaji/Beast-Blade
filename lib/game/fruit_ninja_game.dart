@@ -1,5 +1,4 @@
 
-
 import 'dart:math';
 import 'package:clash_duo/core/constants.dart';
 import 'package:clash_duo/core/controllers/game_controller.dart';
@@ -148,7 +147,8 @@ class FruitNinjaGame extends FlameGame with PanDetector {
       ),
     ));
 
-    gameController.deductBombPenalty();
+    // gameController.deductBombPenalty();
+    gameController.endGame();
     gameController.playExplosionSound();
   }
   void _createSliceParticles(Vector2 position) {
@@ -221,7 +221,7 @@ class FruitNinjaGame extends FlameGame with PanDetector {
     fruits.removeWhere((fruit) {
       if (fruit.position.y > size.y + 100) {
         // Deduct life only for 5 lives mode when missing animals
-        if (!fruit.isBomb && gameController.gameType == GameType.fiveLives) {
+        if (!fruit.isBomb && ( gameController.gameType == GameType.fiveLives || gameController.gameType == GameType.threeLives)) {
           gameController.deductLife();
         }
         fruit.removeFromParent();

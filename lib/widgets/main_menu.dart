@@ -1,166 +1,3 @@
-// import 'package:flame/game.dart';
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
-//
-// import '../app_theme.dart';
-// import '../core/controllers/game_controller.dart';
-// import '../core/widgets/game_hud.dart';
-// import '../game/fruit_ninja_game.dart';
-// import '../utils/high_score_manager.dart';
-//
-// class MainMenu extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     double height=MediaQuery.of(context).size.height;
-//     return Scaffold(
-//
-//       body: Container(
-//         decoration: BoxDecoration(
-//           image: DecorationImage(
-//             image: AssetImage('assets/images/devil_kitchen_bg.jpeg'),
-//             fit: BoxFit.fill,
-//           ),
-//         ),
-//         child: Column(
-//           mainAxisAlignment: MainAxisAlignment.start,
-//           crossAxisAlignment: CrossAxisAlignment.center,
-//           children: [
-//
-//             SizedBox(height: height*0.2,child:
-//               Column(children: [
-//                 SizedBox(height: 25,),
-//                 Padding(
-//                   padding: const EdgeInsets.all(10.0),
-//                   child: Text(
-//                     'Joy\'s Rescue\nDevil\'s Kitchen'.toUpperCase(),
-//                     style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: Colors.white),
-//                     textAlign: TextAlign.center,
-//                   ),
-//                 ),
-//               ],),),
-//             SizedBox(height: height*0.7,child: SingleChildScrollView(
-//               child: Column(
-//                 children: [
-//
-//
-//                   _buildModeButton(
-//                     context,
-//                     'Time Based',
-//                     Icons.timer,
-//                     'Slay ingredients before time runs out!',
-//                     GameType.timeBased,
-//                   ),
-//                   _buildModeButton(
-//                     context,
-//                     '3 Lives',
-//                     Icons.favorite,
-//                     'Avoid bombs! 3 strikes and you\'re out!',
-//                     GameType.threeLives,
-//                   ),
-//                   _buildModeButton(
-//                     context,
-//                     '5 Lives',
-//                     Icons.heart_broken_outlined,
-//                     'No mistakes allowed! Prove your skills!',
-//                     GameType.fiveLives,
-//                   ),
-//                 ],
-//               ),
-//             ),)
-//           ],
-//         ),
-//       ),
-//
-//     );
-//   }
-//
-//   Widget _buildModeButton(BuildContext context, String title, IconData icon,
-//       String subtitle, GameType type) {
-//     return Padding(
-//       padding: const EdgeInsets.symmetric(vertical: 8),
-//       child: ElevatedButton.icon(
-//         icon: Icon(icon, size: 32),
-//         label: Column(
-//           children: [
-//             Text(title, style: Theme.of(context).textTheme.headlineMedium),
-//             Text(subtitle, style: Theme.of(context).textTheme.bodyLarge),
-//           ],
-//         ),
-//         style: ElevatedButton.styleFrom(
-//           padding: EdgeInsets.symmetric(vertical: 20, horizontal: 40),
-//           backgroundColor: AppTheme.primaryColor.withOpacity(0.8),
-//         ),
-//         onPressed: () => _startGame(context, type),
-//       ),
-//     );
-//   }
-//
-//   void _startGame(BuildContext context, GameType type) {
-//     final controller = Get.find<GameController>();
-//     controller.startGame(type);
-//
-//     Navigator.push(
-//       context,
-//       MaterialPageRoute(
-//         builder: (context) => Scaffold(
-//           body: GameWidget(
-//             game: FruitNinjaGame(),
-//             overlayBuilderMap: {'hud': (context, game) => GameHUD()},
-//             initialActiveOverlays: const ['hud'],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget _buildHighScores(Map<String, int> scores) {
-//     return Column(
-//       children: [
-//         Text('Hall of Flame:'),
-//         SizedBox(height: 10),
-//         _buildScoreRow('Time Based', scores['Time Based']!),
-//         _buildScoreRow('3 Lives', scores['3 Lives']!),
-//         _buildScoreRow('5 Lives', scores['5 Lives']!),
-//       ],
-//     );
-//   }
-//
-//   Widget _buildScoreRow(String gameType, int score) {
-//     return Padding(
-//       padding: const EdgeInsets.symmetric(vertical: 8.0),
-//       child: Row(
-//         mainAxisAlignment: MainAxisAlignment.center,
-//         children: [
-//           Text(
-//             gameType,
-//             style: TextStyle(
-//               fontSize: 18,
-//               fontWeight: FontWeight.bold,
-//               color: Colors.white,
-//             ),
-//           ),
-//           SizedBox(width: 20),
-//           Text(
-//             score.toString(),
-//             style: TextStyle(
-//               fontSize: 18,
-//               fontWeight: FontWeight.bold,
-//               color: Colors.white,
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-//
-//   Future<Map<String, int>> _loadAllHighScores() async {
-//     return {
-//       'Time Based': await HighScoreManager.getHighScore('Time Based'),
-//       '3 Lives': await HighScoreManager.getHighScore('3 Lives'),
-//       '5 Lives': await HighScoreManager.getHighScore('5 Lives'),
-//     };
-//   }
-// }
 
 
 import 'package:flame/game.dart';
@@ -236,11 +73,11 @@ class MainMenu extends StatelessWidget {
                 fontSize: 42,
                 color: AppTheme.accentColor,
                 shadows: [
-                Shadow(
-                color: AppTheme.accentColor,
-                blurRadius: 20,
-                offset: Offset(0, 0),
-                ),],
+                  Shadow(
+                    color: AppTheme.accentColor,
+                    blurRadius: 20,
+                    offset: Offset(0, 0),
+                  ),],
               ),
             ),
           ),
@@ -253,7 +90,7 @@ class MainMenu extends StatelessWidget {
     return Column(
       children: [
         _buildGameModeButton(
-          title: 'Time Based',
+          title: 'No Limit',
           icon: Icons.timer,
           subtitle: 'Slay ingredients before time runs out!',
           type: GameType.timeBased,
@@ -263,23 +100,23 @@ class MainMenu extends StatelessWidget {
           ]),
         ),
         _buildGameModeButton(
-          title: '3 Lives',
-          icon: Icons.favorite,
-          subtitle: 'Avoid bombs! 3 strikes and you\'re out!',
-          type: GameType.threeLives,
-          gradient: LinearGradient(colors: [
-            Colors.redAccent,
-            Colors.pink,
-          ]),
-        ),
-        _buildGameModeButton(
-          title: '5 Lives',
+          title: 'Easy',
           icon: Icons.heart_broken,
           subtitle: 'No mistakes allowed! Prove your skills!',
           type: GameType.fiveLives,
           gradient: LinearGradient(colors: [
             Colors.purple,
             Colors.deepPurpleAccent,
+          ]),
+        ),
+        _buildGameModeButton(
+          title: 'Hard',
+          icon: Icons.favorite,
+          subtitle: 'Avoid bombs! 3 strikes and you\'re out!',
+          type: GameType.threeLives,
+          gradient: LinearGradient(colors: [
+            Colors.redAccent,
+            Colors.pink,
           ]),
         ),
       ],
@@ -408,7 +245,7 @@ class MainMenu extends StatelessWidget {
                   itemCount: 3,
                   separatorBuilder: (_, __) => Divider(color: Colors.white24),
                   itemBuilder: (context, index) {
-                    final mode = ['Time Based', '3 Lives', '5 Lives'][index];
+                    final mode = ['No Limit',  'Easy','Hard'][index];
                     final score = snapshot.data![mode]!;
                     return _buildHighScoreItem(mode, score);
                   },
@@ -437,17 +274,17 @@ class MainMenu extends StatelessWidget {
 
   IconData _getModeIcon(String mode) {
     switch (mode) {
-      case 'Time Based': return Icons.timer;
-      case '3 Lives': return Icons.favorite;
-      case '5 Lives': return Icons.heart_broken;
+      case 'No Limit': return Icons.timer;
+      case 'Hard': return Icons.favorite;
+      case 'Easy': return Icons.heart_broken;
       default: return Icons.videogame_asset;
     }
   }
-    Future<Map<String, int>> _loadAllHighScores() async {
+  Future<Map<String, int>> _loadAllHighScores() async {
     return {
-      'Time Based': await HighScoreManager.getHighScore('Time Based'),
-      '3 Lives': await HighScoreManager.getHighScore('3 Lives'),
-      '5 Lives': await HighScoreManager.getHighScore('5 Lives'),
+      'No Limit': await HighScoreManager.getHighScore('No Limit'),
+      'Hard': await HighScoreManager.getHighScore('Hard'),
+      'Easy': await HighScoreManager.getHighScore('Easy'),
     };
   }
   void _startGame(BuildContext context, GameType type) {

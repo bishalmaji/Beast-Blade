@@ -48,18 +48,18 @@ class GameHUD extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
                   // // Lives Display
-                  // if (controller.gameType == GameType.threeLives ||
-                  //     controller.gameType == GameType.fiveLives)
-                    _buildLivesIndicator(controller),
+                  if (controller.gameType == GameType.threeLives ||
+                      controller.gameType == GameType.fiveLives)
+                  _buildLivesIndicator(controller),
 
-                  // // Timer/Score Center Display
-                  // Column(
-                  //   children: [
-                  //     if (controller.gameType == GameType.timeBased)
-                  //       _buildTimeDisplay(controller),
-                  //     _buildScoreDisplay(controller),
-                  //   ],
-                  // ),
+                  // Timer/Score Center Display
+                  Column(
+                    children: [
+                      if (controller.gameType == GameType.timeBased)
+                        _buildTimeDisplay(controller),
+                      _buildScoreDisplay(controller),
+                    ],
+                  ),
 
                   // High Score Display
                   _buildHighScoreDisplay(controller),
@@ -153,26 +153,26 @@ class GameHUD extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+        mainAxisSize: MainAxisSize.min,
+        children: [
           Icon(Icons.timer, color: Colors.white, size: 20),
-      SizedBox(width: 8),
-      Text(
-        _formatTime(controller.timeLeft.value),
-        style: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-          shadows: [
-            Shadow(
-              blurRadius: 4,
-              color: Colors.black,
-              offset: Offset(2, 2),
+          SizedBox(width: 8),
+          Text(
+            _formatTime(controller.timeLeft.value),
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+              shadows: [
+                Shadow(
+                  blurRadius: 4,
+                  color: Colors.black,
+                  offset: Offset(2, 2),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    ],),
+          ),
+        ],),
     );
   }
 

@@ -21,11 +21,11 @@ class HighScoreManager {
 
   static String _getKeyForMode(String mode) {
     switch (mode) {
-      case 'Time Based':
+      case 'No Limit':
         return _timeBasedKey;
-      case '3 Lives':
+      case 'Hard':
         return _threeLivesKey;
-      case '5 Lives':
+      case 'Easy':
         return _fiveLivesKey;
       default:
         return _timeBasedKey;

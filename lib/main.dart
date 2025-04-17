@@ -1,3 +1,4 @@
+import 'package:clash_duo/widgets/main_menu2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'core/controllers/game_controller.dart';
@@ -10,8 +11,7 @@ void main() async {
   runApp(
     GetMaterialApp(
       debugShowCheckedModeBanner: false,
-
-      home: AppLifecycleWrapper(child: MainMenu()),
+      home: AppLifecycleWrapper(child: MainMenu2()),
     ),
   );
 }
@@ -19,7 +19,7 @@ void main() async {
 class AppLifecycleWrapper extends StatefulWidget {
   final Widget child;
 
-  AppLifecycleWrapper({required this.child});
+  const AppLifecycleWrapper({required this.child});
 
   @override
   _AppLifecycleWrapperState createState() => _AppLifecycleWrapperState();
