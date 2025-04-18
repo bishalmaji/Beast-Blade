@@ -3,6 +3,7 @@ import 'package:flame/components.dart';
 class AppConstants {
   static const String bombImage = 'bomb.png';
   static const String explosionSound = 'audio/explosion.mp3';
+  static const String highScoreSound = 'audio/high_score.mp3';
 
   static const Map<String, int> animalScores = {
     horseImage: 200,  // Highest score

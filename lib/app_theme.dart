@@ -6,6 +6,33 @@ class AppTheme {
 
   static const Color accentColor = Color(0xFFFF4500);
   static const Color backgroundColor = Color(0xFF2E2E2E);
+// Main gradients
+  static const LinearGradient mainGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Color(0xFF6C5CE7),
+      Color(0xFFA66EFA),
+      Color(0xFFD191F9),
+    ],
+  );
+
+  static const LinearGradient accentGradient = LinearGradient(
+    colors: [
+      Color(0xFFFF6B6B),
+      Color(0xFFFF8E53),
+    ],
+  );
+
+  static const LinearGradient glassGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [
+      Colors.white54,
+      Colors.white10,
+    ],
+    stops: [0.1, 0.9],
+  );
 
   static ThemeData get theme => ThemeData(
     primaryColor: primaryColor,

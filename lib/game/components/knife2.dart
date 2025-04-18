@@ -5,7 +5,7 @@ import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 
 class Knife2Component extends SpriteComponent with HasGameRef<BruteNinjaGame> {
-  Knife2Component() : super(size: Vector2(80, 80), anchor: Anchor.center);
+  Knife2Component() : super(size: Vector2(70, 70), anchor: Anchor.bottomCenter);
 
   @override
   Future<void> onLoad() async {

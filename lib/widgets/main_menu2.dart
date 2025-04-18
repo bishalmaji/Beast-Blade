@@ -17,6 +17,7 @@ import '../core/controllers/game_controller.dart';
 import '../core/controllers/leaderboard_controller.dart';
 import '../core/models/user_model.dart';
 import '../core/widgets/game_hud.dart';
+import '../core/widgets/shadow_text.dart';
 import '../utils/high_score_manager.dart';
 import 'package:lottie/lottie.dart';
 
@@ -43,7 +44,6 @@ class _MainMenu2State extends State<MainMenu2> {
   @override
   void initState() {
     super.initState();
-    // _fetchDummyLeaderboard();
     _leaderboardController.fetchLeaderboards();
     _leaderboardController.fetchUserData();
     _controller = VideoPlayerController.asset('assets/video/bg.mp4')
@@ -152,34 +152,22 @@ class _MainMenu2State extends State<MainMenu2> {
             offset: Offset(0, 50 * (1 - value)),
             child: Column(
               children: [
-                Text(
-                  'Brute Ninja',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    fontSize: 42,
-                    color: AppTheme.accentColor,
-                    shadows: [
-                      Shadow(
-                        color: AppTheme.accentColor,
-                        blurRadius: 20,
-                        offset: Offset(0, 0),
-                      ),],
-                  ),
+                ShadowText(
+                  'BRUTE NINJA',
+                  fontSize: 42,
+                  shadowColor: AppTheme.accentColor.withOpacity(0.4),
+                  textColor: Colors.white,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 4,
                 ),
-                SizedBox(height: 10,),
-                Text("Slice & Dice the Brutes!",
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineLarge?.copyWith(
-                    fontSize: 16,
-                    color: Colors.white,
-                    shadows: [
-                      Shadow(
-                        color: AppTheme.accentColor,
-                        blurRadius: 20,
-                        offset: Offset(0, 0),
-                      ),],
-                  ),
-                )
+                SizedBox(height: 10),
+                ShadowText(
+                  'Slice & Dice the Brutes!',
+                  fontSize: 18,
+                  shadowColor: Colors.black.withOpacity(0.3),
+                  textColor: Colors.white70,
+                  letterSpacing: 1.5,
+                ),
               ],
             ),
           ),
@@ -338,8 +326,7 @@ class _MainMenu2State extends State<MainMenu2> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                AppTheme.primaryColorDark,
-                AppTheme.backgroundColor,
+                Colors.blueAccent, Colors.blue
               ],
             ),
           ),
@@ -463,7 +450,7 @@ class _MainMenu2State extends State<MainMenu2> {
                 style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Colors.yellow,
+                  color: Colors.greenAccent,
                 ),
               ),
             ],
@@ -488,6 +475,9 @@ class _MainMenu2State extends State<MainMenu2> {
         return Center(child: CircularProgressIndicator());
       }
 
+
+      // colors: [Colors.greenAccent, Colors.green],
+      // colors: [Colors.blueAccent, Colors.blue],
       return Stack(
         children: [
           _controller.value.isInitialized
@@ -497,11 +487,19 @@ class _MainMenu2State extends State<MainMenu2> {
               child: SizedBox(
                 width: _controller.value.size.width,
                 height: _controller.value.size.height,
-                child: Container(color:Colors.black,child: Opacity(opacity: 0.4,
-                child: VideoPlayer(_controller))),
-              ),
-                          ),
-                        )
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.deepPurple.shade800,
+                        Colors.deepPurple.shade900,
+                      ],
+                    ),
+                  ),
+                  // child: VideoPlayer(_controller),
+                ),),),)
               : Container(color: Colors.black),
           Stack(
             children: [

@@ -18,6 +18,11 @@ class GameController extends GetxController {
   final RxString currentMode = ''.obs;
   final RxInt currentHighScore = 0.obs;
   final RxMap<String, int> animalKills = <String, int>{}.obs;
+  // Add these variables
+  final RxBool highScoreBroken = false.obs;
+  Timer? _highScoreTimer;
+  bool _highScoreAlreadyBroken = false;
+
   @override
   void onClose() {
     audioPlayer.dispose();
@@ -129,6 +134,10 @@ class GameController extends GetxController {
     gameState.value = GameState.playing;
     _autoPaused = false;
     // animalKills.value = await AnimalKillTracker.loadAnimalKills();
+    highScoreBroken.value = false;
+    _highScoreTimer?.cancel();
+    _highScoreAlreadyBroken = false; // Reset the flag
+    currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
 
     print(animalKills.values.first);
     print(animalKills.values);
@@ -139,6 +148,18 @@ class GameController extends GetxController {
     final points = AppConstants.animalScores[animalType] ?? 0;
     score.value += points;
     animalKills[animalType] = (animalKills[animalType] ?? 0) + 1;
+    // Check for high score break
+
+    // Updated condition
+    if (!_highScoreAlreadyBroken && score.value > currentHighScore.value) {
+      _highScoreAlreadyBroken = true;
+      highScoreBroken.value = true;
+      _highScoreTimer?.cancel();
+      _highScoreTimer = Timer(Duration(seconds: 2), () => highScoreBroken.value = false);
+      audioPlayer.play(AssetSource(AppConstants.highScoreSound));
+      // Immediately update current high score display
+      currentHighScore.value = score.value;
+    }
   }
   void deductLife() {
     if (gameState.value == GameState.gameOver) return;
