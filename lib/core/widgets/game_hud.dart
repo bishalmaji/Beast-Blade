@@ -22,37 +22,36 @@ class GameHUD extends StatelessWidget {
         children: [
           // Top Status Bar
           Positioned(
-            top:30,
+            top:0,
             left: 0,
             right: 0,
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    AppTheme.primaryColor.withOpacity(0.9),
-                    AppTheme.primaryColor.withOpacity(0.7),
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black26,
-                    blurRadius: 10,
-                    offset: Offset(0, 2),
-                  ),
-                ],
-              ),
+              margin: EdgeInsets.symmetric(vertical: 40,horizontal: 20),
+              // decoration: BoxDecoration(
+              //   gradient: LinearGradient(
+              //     colors: [
+              //       AppTheme.primaryColor.withOpacity(0.9),
+              //       AppTheme.primaryColor.withOpacity(0.7),
+              //     ],
+              //     begin: Alignment.topCenter,
+              //     end: Alignment.bottomCenter,
+              //   ),
+              //   boxShadow: [
+              //     BoxShadow(
+              //       color: Colors.black26,
+              //       blurRadius: 10,
+              //       offset: Offset(0, 2),
+              //     ),
+              //   ],
+              // ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
 
                   _buildLivesIndicator(controller),
 
-                  _buildScoreDisplay(controller),
 
-                  _buildHighScoreDisplay(controller),
+                  _buildScoreDisplay(controller),
                 ],
               ),
             ),
@@ -69,10 +68,11 @@ class GameHUD extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.black26,
+        color: Colors.white.withOpacity(0.3),
         borderRadius: BorderRadius.circular(30),
       ),
       child: Row(
+
         children: List.generate(totalLives, (index) {
           final isActive = index < controller.lives.value;
           return Padding(
@@ -82,7 +82,7 @@ class GameHUD extends StatelessWidget {
               child: Icon(
                 isActive ? Icons.favorite : Icons.favorite_border,
                 color: isActive ? Colors.red[400] : Colors.grey[600],
-                size: 32,
+                size: 25,
                 key: ValueKey<bool>(isActive),
               ),
             ),
@@ -93,47 +93,14 @@ class GameHUD extends StatelessWidget {
   }
 
 
-  Widget _buildScoreDisplay(GameController controller) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          'SCORE',
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.white70,
-            letterSpacing: 1.2,
-          ),
-        ),
-        AnimatedSwitcher(
-          duration: Duration(milliseconds: 300),
-          child: Text(
-            '${controller.score.value}',
-            key: ValueKey<int>(controller.score.value),
-            style: TextStyle(
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              shadows: [
-                Shadow(
-                  blurRadius: 4,
-                  color: Colors.black,
-                  offset: Offset(2, 2),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 
-  Widget _buildHighScoreDisplay(GameController controller) {
+
+  Widget _buildScoreDisplay(GameController controller) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Colors.blue[800]!, Colors.blue[600]!],
+          colors: [Colors.redAccent, Colors.yellow],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -150,27 +117,46 @@ class GameHUD extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'BEST',
+            'Score',
             style: TextStyle(
               fontSize: 14,
               color: Colors.white70,
             ),
           ),
-          Text(
-            '${controller.currentHighScore.value}',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.amber[300],
-              shadows: [
-                Shadow(
-                  blurRadius: 4,
-                  color: Colors.black,
-                  offset: Offset(2, 2),
-                ),
-              ],
+          AnimatedSwitcher(
+            duration: Duration(milliseconds: 300),
+            child: Text(
+              '${controller.score.value}',
+              key: ValueKey<int>(controller.score.value),
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+                shadows: [
+                  Shadow(
+                    blurRadius: 4,
+                    color: Colors.black,
+                    offset: Offset(2, 2),
+                  ),
+                ],
+              ),
             ),
-          ),
+          )
+          // Text(
+          //   '${controller.currentHighScore.value}',
+          //   style: TextStyle(
+          //     fontSize: 24,
+          //     fontWeight: FontWeight.bold,
+          //     color: Colors.amber[300],
+          //     shadows: [
+          //       Shadow(
+          //         blurRadius: 4,
+          //         color: Colors.black,
+          //         offset: Offset(2, 2),
+          //       ),
+          //     ],
+          //   ),
+          // ),
         ],
       ),
     );

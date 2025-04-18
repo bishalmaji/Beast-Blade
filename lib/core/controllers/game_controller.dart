@@ -164,4 +164,6 @@ class GameController extends GetxController {
     await audioPlayer.play(AssetSource(AppConstants.explosionSound));
   }
 
+
+
 }

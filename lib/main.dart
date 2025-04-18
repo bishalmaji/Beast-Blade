@@ -8,7 +8,6 @@ import 'package:get/get.dart';
 import 'core/controllers/auth_controller.dart';
 import 'core/controllers/game_controller.dart';
 import 'core/controllers/leaderboard_controller.dart';
-import 'widgets/main_menu.dart';
 
 
 import 'package:flutter/material.dart';
@@ -33,6 +32,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      debugShowCheckedModeBanner: false,
       title: 'Brute Ninja',
       theme: ThemeData(
         primarySwatch: Colors.blue,

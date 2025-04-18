@@ -52,7 +52,7 @@ class AppConstants {
   };
 
   static const int initialThreeLives = 3;
-  static const double horizontalPadding = 15;
+  static const double horizontalPadding = 30;
 
   //for sharedpref
   static const String bruteNinjaHighScore="Hard";

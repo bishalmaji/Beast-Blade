@@ -34,14 +34,14 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     add(knife);
 
     add(TimerComponent(
-      period: 1.5,
+      period: 1.5,//initial delay
       repeat: true,
       onTick: _spawn,
     ));
   }
 
   void _spawn() {
-    if (_random.nextDouble() < 0.2) {
+    if (_random.nextDouble() < 0.1) {
       _spawnBomb();
     } else {
       _spawnAnimal();
@@ -56,11 +56,11 @@ class BruteNinjaGame extends FlameGame with PanDetector {
 
       position: Vector2(
         horizontalPadding + _random.nextDouble() * (size.x - 2 * horizontalPadding),
-        size.y + 100, // Start higher for larger objects
+        size.y + 50, // Start higher for larger objects
       ),
       velocity: Vector2(
-        (_random.nextDouble() - 0.5) * 250, // Wider spread
-        -_random.nextDouble() * 600 - 400, // Higher throw
+        (_random.nextDouble() - 0.5) * 80, // Wider spread
+        -_random.nextDouble() * 600 - 500, // Higher throw
       ),
       type: assetPath,
     );
