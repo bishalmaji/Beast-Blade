@@ -1,32 +1,57 @@
+import 'package:clash_duo/screens/auth_screen.dart';
+import 'package:clash_duo/screens/otp_screen.dart';
+import 'package:clash_duo/screens/splash_screen.dart';
+import 'package:clash_duo/utils/animal_kill_tracker.dart';
 import 'package:clash_duo/widgets/main_menu2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'core/controllers/auth_controller.dart';
 import 'core/controllers/game_controller.dart';
 import 'core/controllers/leaderboard_controller.dart';
 import 'widgets/main_menu.dart';
 
-// void main() async {
-//   WidgetsFlutterBinding.ensureInitialized();
-//   Get.put(GameController());
-//
-//   runApp(
-//     GetMaterialApp(
-//       debugShowCheckedModeBanner: false,
-//       home: AppLifecycleWrapper(child: MainMenu2()),
-//     ),
-//   );
-// }
+
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  Get.put(GameController());
-  Get.put(LeaderboardController());
+  // SharedPreferences prefs = await SharedPreferences.getInstance();
+  // String? token = prefs.getString('authToken');
 
-  runApp(
-    GetMaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: AppLifecycleWrapper(child: MainMenu2()),
-    ),
-  );
+  runApp(MyApp());
+}
+Future<void> _handleAppClose() async {
+  final leaderboardController = Get.find<LeaderboardController>();
+  // final kills = await AnimalKillTracker.loadAnimalKills();
+
+  // await leaderboardController.updateAnimalPoints( kills);
+}
+class MyApp extends StatelessWidget {
+
+  @override
+  Widget build(BuildContext context) {
+    return GetMaterialApp(
+      title: 'Brute Ninja',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+      ),
+      initialBinding: AuthBinding(),
+      home: AppLifecycleWrapper(
+        child:SplashScreen(),
+      ),
+    );
+  }
+}
+
+class AuthBinding extends Bindings {
+  @override
+  void dependencies() {
+    Get.lazyPut(() => AuthController());
+    Get.lazyPut(() => GameController());
+    Get.lazyPut(() => LeaderboardController());
+  }
 }
 
 class AppLifecycleWrapper extends StatefulWidget {
@@ -59,7 +84,19 @@ class _AppLifecycleWrapperState extends State<AppLifecycleWrapper>
     if (state == AppLifecycleState.paused) {
       // App went to background
       controller.autoPause();
-    } else if (state == AppLifecycleState.resumed) {
+    }
+    // final leaderboardController = Get.find<LeaderboardController>();
+    //
+    // if (state == AppLifecycleState.detached) {
+    //   print("detach call-=====================");
+    //   Future.sync(() async {
+    //     final kills = await AnimalKillTracker.loadAnimalKills();
+    //     await leaderboardController.updateAnimalPoints( kills);
+    //     print("✅ Animal points updated in detached state");
+    //   });
+    // }
+
+    else if (state == AppLifecycleState.resumed) {
       // App came back to foreground
       if (controller.gameState.value == GameState.paused) {
         controller.tryResume();

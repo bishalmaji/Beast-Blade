@@ -47,68 +47,17 @@ class GameHUD extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  // // Lives Display
-                  if (controller.gameType == GameType.threeLives ||
-                      controller.gameType == GameType.fiveLives)
+
                   _buildLivesIndicator(controller),
 
-                  // Timer/Score Center Display
-                  Column(
-                    children: [
-                      if (controller.gameType == GameType.timeBased)
-                        _buildTimeDisplay(controller),
-                      _buildScoreDisplay(controller),
-                    ],
-                  ),
+                  _buildScoreDisplay(controller),
 
-                  // High Score Display
                   _buildHighScoreDisplay(controller),
                 ],
               ),
             ),
           ),
 
-          // Combo Multiplier
-          // if (controller.comboMultiplier.value > 1)
-          //   Positioned(
-          //     top: MediaQuery.of(context).size.height * 0.4,
-          //     left: 0,
-          //     right: 0,
-          //     child: Center(
-          //       child: Transform.scale(
-          //         scale: 1.2,
-          //         child: AnimatedContainer(
-          //           duration: Duration(milliseconds: 200),
-          //           padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          //           decoration: BoxDecoration(
-          //             color: Colors.amber.withOpacity(0.9),
-          //             borderRadius: BorderRadius.circular(20),
-          //             boxShadow: [
-          //             BoxShadow(
-          //             color: Colors.black26,
-          //             blurRadius: 10,
-          //             offset: Offset(0, 2),
-          //             ),],
-          //           ),
-          //           child: Text(
-          //             '${controller.comboMultiplier.value}x COMBO!',
-          //             style: TextStyle(
-          //               fontSize: 24,
-          //               fontWeight: FontWeight.bold,
-          //               color: Colors.white,
-          //               shadows: [
-          //                 Shadow(
-          //                   blurRadius: 4,
-          //                   color: Colors.black,
-          //                   offset: Offset(2, 2),
-          //                 ),
-          //               ],
-          //             ),
-          //           ),
-          //         ),
-          //       ),
-          //     ),
-          //   ),
         ],
       );
     });
@@ -143,36 +92,6 @@ class GameHUD extends StatelessWidget {
     );
   }
 
-  Widget _buildTimeDisplay(GameController controller) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Colors.black26,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.timer, color: Colors.white, size: 20),
-          SizedBox(width: 8),
-          Text(
-            _formatTime(controller.timeLeft.value),
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-              color: Colors.white,
-              shadows: [
-                Shadow(
-                  blurRadius: 4,
-                  color: Colors.black,
-                  offset: Offset(2, 2),
-                ),
-              ],
-            ),
-          ),
-        ],),
-    );
-  }
 
   Widget _buildScoreDisplay(GameController controller) {
     return Column(
@@ -389,9 +308,4 @@ class GameHUD extends StatelessWidget {
     );
   }
 
-  String _formatTime(int seconds) {
-    final minutes = (seconds ~/ 60).toString().padLeft(2, '0');
-    final remainingSeconds = (seconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$remainingSeconds';
-  }
 }

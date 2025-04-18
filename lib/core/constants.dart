@@ -56,5 +56,10 @@ class AppConstants {
 
   //for sharedpref
   static const String bruteNinjaHighScore="Hard";
+  static const String authToken="AUTH_TOKEN";
+  static const String username="U_NAME";
+
+
+
 
 }

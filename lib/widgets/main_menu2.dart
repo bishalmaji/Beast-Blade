@@ -9,6 +9,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
 
 import '../app_theme.dart';
@@ -44,6 +45,7 @@ class _MainMenu2State extends State<MainMenu2> {
     super.initState();
     // _fetchDummyLeaderboard();
     _leaderboardController.fetchLeaderboards();
+    _leaderboardController.fetchUserData();
     _controller = VideoPlayerController.asset('assets/video/bg.mp4')
       ..initialize().then((_) {
         _controller.setLooping(true);
@@ -53,6 +55,8 @@ class _MainMenu2State extends State<MainMenu2> {
       });
 
   }
+
+
   late VideoPlayerController _controller;
 
 
@@ -92,7 +96,9 @@ class _MainMenu2State extends State<MainMenu2> {
     final ThemeData theme = Theme.of(context);
 
     return Scaffold(
+
       body: LiquidSwipe(
+
         pages: [
           _buildMainMenuPage(size, theme),
           _buildAnimalLeaderboardPage(size, theme),
@@ -384,7 +390,8 @@ class _MainMenu2State extends State<MainMenu2> {
       },
     );
   }
-  Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index) {
+  Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index,int uHighScore,String userName) {
+
     return Container(
       margin: const EdgeInsets.symmetric(vertical: 5),
       child: ListTile(
@@ -441,23 +448,26 @@ class _MainMenu2State extends State<MainMenu2> {
             ),
           ],
         ),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            const Text(
-              'Points',
-              style: TextStyle(color: Colors.white, fontSize: 12,),
-            ),
-            Text(
-              '${item.totalAnimalPoints}',
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.bold,
-                color: Colors.yellow,
+        trailing: Padding(
+          padding: const EdgeInsets.only(right: 10.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const Text(
+                'Score',
+                style: TextStyle(color: Colors.white, fontSize: 12,),
               ),
-            ),
-          ],
+              Text(
+            item.username==userName?'$uHighScore':'${item.highestScore}',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.yellow,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -482,15 +492,16 @@ class _MainMenu2State extends State<MainMenu2> {
         children: [
           _controller.value.isInitialized
               ?  SizedBox.expand(
-            child: FittedBox(
+                          child: FittedBox(
               fit: BoxFit.cover,
               child: SizedBox(
                 width: _controller.value.size.width,
                 height: _controller.value.size.height,
-                child: VideoPlayer(_controller),
+                child: Container(color:Colors.black,child: Opacity(opacity: 0.4,
+                child: VideoPlayer(_controller))),
               ),
-            ),
-          )
+                          ),
+                        )
               : Container(color: Colors.black),
           Stack(
             children: [
@@ -530,7 +541,10 @@ class _MainMenu2State extends State<MainMenu2> {
                   itemCount: _leaderboardController.animalLeaderboard.length,
                   itemBuilder: (context, index) {
                     final item = _leaderboardController.animalLeaderboard[index];
-                    return _buildAnimalLeaderboardItem(item, index);
+                    final userHighScore=_leaderboardController.currentUser.value.highestScore;
+                    final userName=_leaderboardController.currentUser.value.username;
+
+                    return _buildAnimalLeaderboardItem(item, index,userHighScore,userName);
                   },
                 ),
               ),

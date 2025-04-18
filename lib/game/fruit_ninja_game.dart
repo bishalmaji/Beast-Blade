@@ -220,10 +220,7 @@ class FruitNinjaGame extends FlameGame with PanDetector {
     super.update(dt);
     fruits.removeWhere((fruit) {
       if (fruit.position.y > size.y + 100) {
-        // Deduct life only for 5 lives mode when missing animals
-        if (!fruit.isBomb && ( gameController.gameType == GameType.fiveLives || gameController.gameType == GameType.threeLives)) {
-          gameController.deductLife();
-        }
+        gameController.deductLife();
         fruit.removeFromParent();
         return true;
       }
