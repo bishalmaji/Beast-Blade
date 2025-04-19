@@ -80,6 +80,20 @@ class LeaderboardController extends GetxController {
   //   }
   // }
 
+  // Future<void> fetchAnimalLeaderboard() async {
+  //   try {
+  //     final response = await http.get(
+  //       Uri.parse('https://brute-ninja-api.onrender.com/api/leaderboard/animal-points'),
+  //     );
+  //
+  //     if (response.statusCode == 200) {
+  //       final List<dynamic> data = json.decode(response.body);
+  //       animalLeaderboard.value = data.map((item) => UserAnimalPoints.fromJson(item)).toList();
+  //     }
+  //   } catch (e) {
+  //     print('Error fetching animal leaderboard: $e');
+  //   }
+  // }
   Future<void> fetchAnimalLeaderboard() async {
     try {
       final response = await http.get(
@@ -88,13 +102,36 @@ class LeaderboardController extends GetxController {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = json.decode(response.body);
-        animalLeaderboard.value = data.map((item) => UserAnimalPoints.fromJson(item)).toList();
+        final rawList = data.map((item) => UserAnimalPoints.fromJson(item)).toList();
+
+        // Get current username
+        final currentUsername = await getUname();
+
+        // Reorder list with current user at top
+        final orderedList = _reorderLeaderboard(rawList, currentUsername);
+
+        animalLeaderboard.value = orderedList;
       }
     } catch (e) {
       print('Error fetching animal leaderboard: $e');
     }
   }
 
+  List<UserAnimalPoints> _reorderLeaderboard(
+      List<UserAnimalPoints> list,
+      String currentUsername
+      ) {
+    // Find current user's index
+    final userIndex = list.indexWhere((user) => user.username == currentUsername);
+
+    if (userIndex == -1) return list; // User not in top 50
+
+    // Remove current user from current position
+    final currentUser = list.removeAt(userIndex);
+
+    // Insert at beginning
+    return [currentUser, ...list];
+  }
   Future<void> updateHighScore( int score) async {
     try {
       String token=await getToken();

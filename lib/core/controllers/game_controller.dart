@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../utils/high_score_manager.dart';
+import '../../utils/vibration_manager.dart';
 import '../constants.dart';
 import 'leaderboard_controller.dart';
 import 'music_controller.dart';
@@ -90,10 +91,12 @@ class GameController extends GetxController {
 
   Future<void> endGame() async {
     // typ1=live, typ2=bomb
+
     Future.delayed(Duration(milliseconds: 400)).then((onValue) async {
       if (gameState.value != GameState.gameOver) {
         togglePause();
-        // final musicController = Get.find<MusicController>();
+
+
         // if(typ==1){
         //   musicController.playSfx(AppConstants.gameEndLive);
         // }else{
@@ -171,6 +174,7 @@ class GameController extends GetxController {
   }
   void deductLife() {
     if (gameState.value == GameState.gameOver) return;
+    VibrationManager.playerHit();
 
     lives.value = (lives.value - 1).clamp(0,
         AppConstants.initialThreeLives

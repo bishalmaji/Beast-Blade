@@ -1,12 +1,14 @@
 import 'package:clash_duo/core/widgets/loading_bubble.dart';
 import 'package:clash_duo/game/brute_ninja_game.dart';
 import 'package:flame/game.dart';
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
 import '../app_theme.dart';
+import '../core/constants.dart';
 import '../core/controllers/game_controller.dart';
 import '../core/controllers/leaderboard_controller.dart';
 import '../core/controllers/music_controller.dart';
@@ -16,6 +18,7 @@ import '../core/widgets/shadow_text.dart';
 import 'package:lottie/lottie.dart';
 
 import '../game/game_screen.dart';
+import '../utils/vibration_manager.dart';
 
 
 class MainMenu2 extends StatefulWidget {
@@ -37,10 +40,15 @@ class _MainMenu2State extends State<MainMenu2> {
     'elephant': Icons.forest,
   };
   final LeaderboardController _leaderboardController = Get.put(LeaderboardController());
-   // MusicController musicController=Get.find();
+   MusicController musicController=Get.find();
   @override
   void initState() {
-    // musicController.playStartMusic();
+    // if(!musicController.isMusicOn.value){
+    //   musicController.isMusicOn.value=true;
+    //   FlameAudio.bgm.play(AppConstants.bgmPath);
+    // }
+    VibrationManager.init(); // Re-check vibration capabilities
+
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _leaderboardController.fetchLeaderboards();
@@ -311,12 +319,12 @@ class _MainMenu2State extends State<MainMenu2> {
                   physics: BouncingScrollPhysics(),
                   children: [
                     _buildSettingsSection('Audio', [
-                      _buildSettingsTile(
+                     Obx(() => _buildSettingsTile(
                         icon: Icons.volume_up,
                         label: 'Sound Effects',
-                        value: true,
-                        onChanged: (value) {}, // Add your sound effects logic here
-                      ),
+                        value: Get.find<MusicController>().isSoundOn.value,
+                        onChanged: (value) =>  Get.find<MusicController>().toggleSound(),
+                      ),),
                       Obx(() => _buildSettingsTile(
                         icon: Icons.music_note,
                         label: 'Background Music',
@@ -325,11 +333,12 @@ class _MainMenu2State extends State<MainMenu2> {
                       )),
                     ]),
                     _buildSettingsSection('Gameplay', [
-                      _buildSettingsTile(
+                      Obx(() =>  _buildSettingsTile(
                         icon: Icons.vibration,
                         label: 'Vibration',
-                        value: true, onChanged: (bool ) {  },
-                      ),
+                        value: Get.find<MusicController>().isVibrateOn.value,
+                        onChanged: (value) =>  Get.find<MusicController>().toggleVibration(),
+                      ),),
                       _buildSettingsTile(
                         icon: Icons.speed,
                         label: 'Performance Mode',
@@ -469,118 +478,6 @@ class _MainMenu2State extends State<MainMenu2> {
       ),
     );
   }
-  Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index,int uHighScore,String userName) {
-
-    return Container(
-      padding: const EdgeInsets.only(left: 20.0,bottom: 10),
-      child: GlassmorphicContainer(
-        width: double.infinity,
-        height: 84,
-        borderRadius:10,
-        blur: 20,
-        border: 1,
-        linearGradient: LinearGradient(
-          colors: [
-            Colors.white.withOpacity(0.2),
-            Colors.white.withOpacity(0.05),
-          ],
-        ),
-        borderGradient: LinearGradient(
-          colors: [
-            Colors.white.withOpacity(0.3),
-            Colors.white.withOpacity(0.1),
-          ],
-        ),
-        child: ListTile(
-          titleAlignment: ListTileTitleAlignment.top,
-          leading: Stack(
-            alignment: Alignment.topRight,
-            children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: Colors.grey.shade300,
-                child: ClipOval(
-                  child: SizedBox.fromSize(
-                    size: const Size(56, 56),
-                    child: SvgPicture.network(
-                      item.userImage,
-                      placeholderBuilder: (context) => const CircularProgressIndicator(),
-                      semanticsLabel: 'User Image',
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                ),
-                child: Icon(
-                  _getAnimalIcon(item.mostKilledAnimal),
-                  size: 14,
-                  color: Colors.black87,
-                ),
-              ),
-            ],
-          ),
-          title: Text(
-            item.username,
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 16,
-            ),
-          ),
-          subtitle: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Most killed: ${item.mostKilledAnimal.capitalize}',
-                style: const TextStyle(color: Colors.white70),
-              ),
-              Text(
-                '${item.mostKilledAnimalCount} kills',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-            ],
-          ),
-          trailing: Padding(
-            padding: const EdgeInsets.only(right: 10.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                const Text(
-                  'Score',
-                  style: TextStyle(color: Colors.white, fontSize: 12,),
-                ),
-                Text(
-              item.username==userName?'$uHighScore':'${item.highestScore}',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.yellow,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-  IconData _getAnimalIcon(String animal) {
-    switch (animal) {
-      case 'horse': return Icons.home_repair_service;
-      case 'pig': return Icons.agriculture;
-      case 'sheep': return Icons.grass;
-      case 'chicken': return Icons.kitesurfing;
-      case 'insect': return Icons.bug_report;
-      default: return Icons.pets;
-    }
-  }
   Widget _buildAnimalLeaderboardPage(Size size, ThemeData theme) {
     return Obx(() {
       if (_leaderboardController.isLoading.value) {
@@ -653,6 +550,259 @@ class _MainMenu2State extends State<MainMenu2> {
         ],
       );
     });
+  }
+
+  Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index, int uHighScore, String userName) {
+
+
+    return Container(
+      padding: const EdgeInsets.only(left: 20.0, bottom: 10, right: 20),
+      child: GlassmorphicContainer(
+        width: double.infinity,
+        height: 90,
+        borderRadius: 10,
+        blur: 20,
+        border: 1,
+        linearGradient: LinearGradient(
+          colors: [
+            Colors.white.withOpacity(0.2),
+            Colors.white.withOpacity(0.05),
+          ],
+        ),
+        borderGradient: LinearGradient(
+          colors: [
+            Colors.white.withOpacity(0.3),
+            Colors.white.withOpacity(0.1),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Leading avatar section
+              Padding(
+                padding: const EdgeInsets.only(right: 15.0),
+                child: Stack(
+                  alignment: Alignment.topRight,
+                  children: [
+                    CircleAvatar(
+                      radius: 28,
+                      backgroundColor: Colors.grey.shade300,
+                      child: ClipOval(
+                        child: SizedBox.fromSize(
+                          size: const Size(56, 56),
+                          child: SvgPicture.network(
+                            item.userImage,
+                            placeholderBuilder: (context) => const CircularProgressIndicator(),
+                            semanticsLabel: 'User Image',
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white,
+                      ),
+                      child:
+                        Text( _getAnimalIcon(item.mostKilledAnimal),style: TextStyle(fontSize: 12),),
+
+                    ),
+                  ],
+                ),
+              ),
+
+              // Middle content section
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      item.username,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Most kill: ${item.mostKilledAnimal.capitalize}',
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                    Text(
+                      'Count: ${item.mostKilledAnimalCount} kills',
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Trailing score section
+              Padding(
+                padding: const EdgeInsets.only(left: 8.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    const Text(
+                      'Brute Ninja Score',
+                      style: TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                    Text(
+                      item.username == userName ? '$uHighScore' : '${item.highestScore}',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.yellow,
+                      ),
+                    ),
+                    Text(
+                      '${item.totalAnimalPoints} Points',
+                      style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+  // Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index,int uHighScore,String userName) {
+  //
+  //   return Container(
+  //     padding: const EdgeInsets.only(left: 20.0,bottom: 10),
+  //     child: GlassmorphicContainer(
+  //       width: double.infinity,
+  //       height: 90,
+  //       borderRadius:10,
+  //       blur: 20,
+  //       border: 1,
+  //       linearGradient: LinearGradient(
+  //         colors: [
+  //           Colors.white.withOpacity(0.2),
+  //           Colors.white.withOpacity(0.05),
+  //         ],
+  //       ),
+  //       borderGradient: LinearGradient(
+  //         colors: [
+  //           Colors.white.withOpacity(0.3),
+  //           Colors.white.withOpacity(0.1),
+  //         ],
+  //       ),
+  //       child: ListTile(
+  //         titleAlignment: ListTileTitleAlignment.top,
+  //         leading: Stack(
+  //           alignment: Alignment.topRight,
+  //           children: [
+  //             CircleAvatar(
+  //               radius: 28,
+  //               backgroundColor: Colors.grey.shade300,
+  //               child: ClipOval(
+  //                 child: SizedBox.fromSize(
+  //                   size: const Size(56, 56),
+  //                   child: SvgPicture.network(
+  //                     item.userImage,
+  //                     placeholderBuilder: (context) => const CircularProgressIndicator(),
+  //                     semanticsLabel: 'User Image',
+  //                     fit: BoxFit.cover,
+  //                   ),
+  //                 ),
+  //               ),
+  //             ),
+  //             Container(
+  //               padding: const EdgeInsets.all(4),
+  //               decoration: BoxDecoration(
+  //                 shape: BoxShape.circle,
+  //                 color: Colors.white,
+  //               ),
+  //               child: Icon(
+  //                 _getAnimalIcon(item.mostKilledAnimal),
+  //                 size: 14,
+  //                 color: Colors.black87,
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //         title: Text(
+  //           item.username,
+  //           style: const TextStyle(
+  //             color: Colors.white,
+  //             fontWeight: FontWeight.bold,
+  //             fontSize: 16,
+  //           ),
+  //         ),
+  //         subtitle: Column(
+  //           crossAxisAlignment: CrossAxisAlignment.start,
+  //           children: [
+  //             SizedBox(height:5),
+  //             Text(
+  //               'Most killed: ${item.mostKilledAnimal.capitalize}',
+  //               style: const TextStyle(color: Colors.white70),
+  //             ),
+  //             Text(
+  //               'Count: ${item.mostKilledAnimalCount} kills.',
+  //               style: const TextStyle(color: Colors.white70),
+  //             ),
+  //
+  //           ],
+  //         ),
+  //         trailing: Padding(
+  //           padding: const EdgeInsets.only(right: 10.0),
+  //           child: Column(
+  //             // mainAxisAlignment: MainAxisAlignment.start,
+  //             crossAxisAlignment: CrossAxisAlignment.end,
+  //             children: [
+  //               const Text(
+  //                 'Brute Ninja Score',
+  //                 style: TextStyle(color: Colors.white, fontSize: 12,),
+  //               ),
+  //               Text(
+  //             item.username==userName?'$uHighScore':'${item.highestScore}',
+  //                 style: const TextStyle(
+  //                   fontSize: 16,
+  //                   fontWeight: FontWeight.bold,
+  //                   color: Colors.yellow,
+  //                 ),
+  //               ),
+  //               Text(
+  //                 '${item.totalAnimalPoints} Points',
+  //                 style: const TextStyle(color: Colors.white70, fontSize: 12),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+  // IconData _getAnimalIcon(String animal) {
+  //   switch (animal) {
+  //     case 'horse': return Icons.home_repair_service;
+  //     case 'pig': return Icons.agriculture;
+  //     case 'sheep': return Icons.grass;
+  //     case 'chicken': return Icons.kitesurfing;
+  //     case 'insect': return Icons.bug_report;
+  //     default: return Icons.pets;
+  //   }
+  // }
+  String _getAnimalIcon(String animal) {
+    switch (animal) {
+      case 'horse': return '🐎';
+      case 'pig': return '🐖';
+      case 'sheep': return '🐑';
+      case 'chicken':return '🐓';
+      case 'insect': return '🐛';
+      default: return '🐔';
+    }
   }
   int calculateAnimalPoints(Map<String, int> animalPoints) {
     const animalScores = {

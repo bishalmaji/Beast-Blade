@@ -1,4 +1,5 @@
   import 'package:clash_duo/screens/splash_screen.dart';
+import 'package:clash_duo/utils/vibration_manager.dart';
 import 'package:flame_audio/flame_audio.dart';
   import 'package:flutter/material.dart';
   import 'package:get/get.dart';
@@ -20,6 +21,7 @@ import 'core/controllers/music_controller.dart';
     //
     // ]);
     // await FlameAudio.audioCache.loadAll(AppConstants.animalSoundAssets.values.toList());
+    VibrationManager.init(); // Re-check vibration capabilities
 
     runApp(MyApp());
   }

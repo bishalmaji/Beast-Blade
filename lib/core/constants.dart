@@ -1,6 +1,8 @@
 import 'package:flame/components.dart';
 
 class AppConstants {
+  static const String bgmPath = 'game_bg.mp3';
+
   static const String bombImage = 'bomb.png';
   static const String explosionSound = 'explosion.mp3';
   static const String highScoreSound = 'high_score.mp3';
