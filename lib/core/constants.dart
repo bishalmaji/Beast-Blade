@@ -2,8 +2,14 @@ import 'package:flame/components.dart';
 
 class AppConstants {
   static const String bombImage = 'bomb.png';
-  static const String explosionSound = 'audio/explosion.mp3';
-  static const String highScoreSound = 'audio/high_score.mp3';
+  static const String explosionSound = 'explosion.mp3';
+  static const String highScoreSound = 'high_score.mp3';
+
+  static const String gameEndBomb = 'game_end_bomb.mp3';
+  static const String gameEndLive = 'game_end_live.mp3';
+  static const String victory = 'victory.mp3';
+
+
 
   static const Map<String, int> animalScores = {
     horseImage: 200,  // Highest score
@@ -21,12 +27,12 @@ class AppConstants {
   static const String insectImage = 'insect.png';
 
   // static const String deadImage = 'dead.png';
-  static const String catSound = 'audio/cat.mp3';
-  static const String chickenSound = 'audio/chicken.mp3';
-  static const String horseSound = 'audio/horse.mp3';
-  static const String insectSound = 'audio/insect.mp3';
-  static const String pigSound = 'audio/pig.mp3';
-  static const String sheepSound = 'audio/sheep.mp3';
+  // static const String catSound = 'audio/cat.mp3';
+  static const String chickenSound = 'chicken.mp3';
+  static const String horseSound = 'horse.mp3';
+  static const String insectSound = 'insect.mp3';
+  static const String pigSound = 'pig.mp3';
+  static const String sheepSound = 'sheep.mp3';
 
 
   static const List<String> animalAssets = [pigImage,horseImage,chickenImage, sheepImage,insectImage];

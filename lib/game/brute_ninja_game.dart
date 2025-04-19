@@ -190,11 +190,11 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     fruits.remove(fruit);
 
     addAll(_createSlices(fruit));
-    _createSliceParticles(position);
+    // _createSliceParticles(position);
+    _createSlashEffect(position);
 
     gameController.increaseScore(fruit.type);
     gameController.playSliceSound(fruit.type);
-    _createSlashEffect(position);
   }
 
   void _handleBombSlice(Brute fruit, Vector2 position) async {
@@ -204,17 +204,17 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     // Bomb explosion effect
     add(ParticleSystemComponent(
       particle: Particle.generate(
-        count: 30,
+        count: 40,
         generator: (i) => AcceleratedParticle(
           acceleration: Vector2(0, 100),
           speed: Vector2(
-            _random.nextDouble() * 400 - 200,
-            -_random.nextDouble() * 400,
+            _random.nextDouble() * 400 - 100,
+            -_random.nextDouble() * 500,
           ),
           position: position.clone(),
           child: CircleParticle(
-            radius: 3,
-            paint: Paint()..color = Colors.black,
+            radius: 4,
+            paint: Paint()..color = Colors.white,
           ),
         ),
       ),

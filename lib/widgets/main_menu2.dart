@@ -6,12 +6,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
-import 'package:video_player/video_player.dart';
 import '../app_theme.dart';
 import '../core/controllers/game_controller.dart';
 import '../core/controllers/leaderboard_controller.dart';
+import '../core/controllers/music_controller.dart';
 import '../core/models/user_model.dart';
-import '../core/widgets/game_hud.dart';
 import '../core/widgets/glass_container.dart';
 import '../core/widgets/shadow_text.dart';
 import 'package:lottie/lottie.dart';
@@ -23,6 +22,7 @@ class MainMenu2 extends StatefulWidget {
   @override
   _MainMenu2State createState() => _MainMenu2State();
 }
+
 
 class _MainMenu2State extends State<MainMenu2> {
   final LiquidController controller = LiquidController();
@@ -37,31 +37,24 @@ class _MainMenu2State extends State<MainMenu2> {
     'elephant': Icons.forest,
   };
   final LeaderboardController _leaderboardController = Get.put(LeaderboardController());
-
+   // MusicController musicController=Get.find();
   @override
   void initState() {
+    // musicController.playStartMusic();
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _leaderboardController.fetchLeaderboards();
     _leaderboardController.fetchUserData();
-    _controller = VideoPlayerController.asset('assets/video/bg.mp4')
-      ..initialize().then((_) {
-        _controller.setLooping(true);
-        _controller.setVolume(0);
-        _controller.play();
-        setState(() {});
-      });
-
   }
 
 
-  late VideoPlayerController _controller;
+
+  bool isBgMusicOn=true;
 
 
 
   @override
   void dispose() {
-    _controller.dispose();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
     super.dispose();
@@ -70,6 +63,7 @@ class _MainMenu2State extends State<MainMenu2> {
 
   @override
   Widget build(BuildContext context) {
+
     final Size size = MediaQuery.of(context).size;
     final ThemeData theme = Theme.of(context);
 
@@ -257,23 +251,7 @@ class _MainMenu2State extends State<MainMenu2> {
       ),
     );
   }
-  // void _startGame(BuildContext context, GameType type) {
-  //   final controller = Get.find<GameController>();
-  //   controller.startGame(type);
-  //
-  //   Navigator.push(
-  //     context,
-  //     MaterialPageRoute(
-  //       builder: (context) => Scaffold(
-  //         body: GameWidget(
-  //           game: BruteNinjaGame(),
-  //           overlayBuilderMap: {'hud': (context, game) => GameHUD()},
-  //           initialActiveOverlays: const ['hud'],
-  //         ),
-  //       ),
-  //     ),
-  //   );
-  // }
+
   void _startGame(BuildContext context, GameType type) {
     final controller = Get.find<GameController>();
     controller.startGame(type);
@@ -337,23 +315,25 @@ class _MainMenu2State extends State<MainMenu2> {
                         icon: Icons.volume_up,
                         label: 'Sound Effects',
                         value: true,
+                        onChanged: (value) {}, // Add your sound effects logic here
                       ),
-                      _buildSettingsTile(
+                      Obx(() => _buildSettingsTile(
                         icon: Icons.music_note,
                         label: 'Background Music',
-                        value: true,
-                      ),
+                        value: Get.find<MusicController>().isMusicOn.value,
+                        onChanged: (value) =>  Get.find<MusicController>().toggleMusic(),
+                      )),
                     ]),
                     _buildSettingsSection('Gameplay', [
                       _buildSettingsTile(
                         icon: Icons.vibration,
                         label: 'Vibration',
-                        value: true,
+                        value: true, onChanged: (bool ) {  },
                       ),
                       _buildSettingsTile(
                         icon: Icons.speed,
                         label: 'Performance Mode',
-                        value: false,
+                        value: false, onChanged: (bool ) {  },
                       ),
                     ]),
                   ],
@@ -366,23 +346,7 @@ class _MainMenu2State extends State<MainMenu2> {
     );
   }
 
-  Widget _buildSettingsTile({required IconData icon, required String label, required bool value}) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: SwitchListTile(
-        title: Text(label, style: TextStyle(color: Colors.white)),
-        value: value,
-        secondary: Icon(icon, color: Colors.white70),
-        activeColor: AppTheme.accentColor,
-        inactiveTrackColor: Colors.white24,
-        onChanged: (bool value) {},
-      ),
-    );
-  }
+
   Widget _buildSettingsSection(String title, List<Widget> tiles) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 24.0),
@@ -404,7 +368,28 @@ class _MainMenu2State extends State<MainMenu2> {
       ),
     );
   }
-
+  Widget _buildSettingsTile({
+    required IconData icon,
+    required String label,
+    required bool value,
+    required Function(bool) onChanged,
+  }) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: SwitchListTile(
+        title: Text(label, style: TextStyle(color: Colors.white)),
+        value: value,
+        secondary: Icon(icon, color: Colors.white70),
+        activeColor: AppTheme.accentColor,
+        inactiveTrackColor: Colors.white24,
+        onChanged: onChanged,
+      ),
+    );
+  }
   void _showInstructionsSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -602,33 +587,23 @@ class _MainMenu2State extends State<MainMenu2> {
         return Center(child: LoadingBubbles());
       }
 
-
-      // colors: [Colors.greenAccent, Colors.green],
-      // colors: [Colors.blueAccent, Colors.blue],
       return Stack(
         children: [
-          _controller.value.isInitialized
-              ?  SizedBox.expand(
-                          child: FittedBox(
-              fit: BoxFit.cover,
-              child: SizedBox(
-                width: _controller.value.size.width,
-                height: _controller.value.size.height,
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.deepPurple.shade800,
-                        Colors.deepPurple.shade900,
-                      ],
-                    ),
-                  ),
-                  // child: VideoPlayer(_controller),
-                ),),),)
-              : Container(color: Colors.black),
-
+          // Replace the FittedBox with a simple Container with gradient
+          Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.deepPurple.shade800,
+                  Colors.deepPurple.shade900,
+                ],
+              ),
+            ),
+          ),
 
           Stack(
             children: [
@@ -649,12 +624,11 @@ class _MainMenu2State extends State<MainMenu2> {
                     Positioned(
                       left: 95,
                       top: 45,
-                      child: Text('Leaderboard', style: TextStyle(color: Colors.white,fontSize: 18)),
+                      child: Text('Leaderboard', style: TextStyle(color: Colors.white, fontSize: 18)),
                     ),
                   ],
                 ),
               ),
-
 
               // Leaderboard list
               Positioned(
@@ -667,17 +641,15 @@ class _MainMenu2State extends State<MainMenu2> {
                   itemCount: _leaderboardController.animalLeaderboard.length,
                   itemBuilder: (context, index) {
                     final item = _leaderboardController.animalLeaderboard[index];
-                    final userHighScore=_leaderboardController.currentUser.value.highestScore;
-                    final userName=_leaderboardController.currentUser.value.username;
+                    final userHighScore = _leaderboardController.currentUser.value.highestScore;
+                    final userName = _leaderboardController.currentUser.value.username;
 
-                    return _buildAnimalLeaderboardItem(item, index,userHighScore,userName);
+                    return _buildAnimalLeaderboardItem(item, index, userHighScore, userName);
                   },
                 ),
               ),
             ],
           ),
-
-
         ],
       );
     });

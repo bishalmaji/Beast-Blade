@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:audioplayers/audioplayers.dart';
 import '../../utils/high_score_manager.dart';
 import '../constants.dart';
 import 'leaderboard_controller.dart';
+import 'music_controller.dart';
 
 enum GameType {  threeLives }
 enum GameState { playing, paused, gameOver }
 
 class GameController extends GetxController {
-  final AudioPlayer audioPlayer = AudioPlayer();
+  // final AudioPlayer audioPlayer = AudioPlayer();
   final RxInt score = 0.obs;
   final RxInt lives = 3.obs;
   final Rx<GameState> gameState = GameState.playing.obs;
@@ -24,7 +24,7 @@ class GameController extends GetxController {
 
   @override
   void onClose() {
-    audioPlayer.dispose();
+    // audioPlayer.dispose();
     super.onClose();
   }
 
@@ -89,13 +89,21 @@ class GameController extends GetxController {
   }
 
   Future<void> endGame() async {
+    // typ1=live, typ2=bomb
     Future.delayed(Duration(milliseconds: 400)).then((onValue) async {
       if (gameState.value != GameState.gameOver) {
         togglePause();
+        // final musicController = Get.find<MusicController>();
+        // if(typ==1){
+        //   musicController.playSfx(AppConstants.gameEndLive);
+        // }else{
+        //   musicController.playSfx(AppConstants.gameEndBomb);
+        // }
         gameState.value = GameState.gameOver;
 
         await HighScoreManager.saveHighScore(score.value, currentMode.value);
         currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
+
 
 
         try {
@@ -111,11 +119,17 @@ class GameController extends GetxController {
 
           // Update remote if local is higher
           if (localHighScore > remoteHighScore) {
+            // final musicController = Get.find<MusicController>();
+            // musicController.playSfx(AppConstants.victory);
+
             await leaderboardController.updateHighScore(
               localHighScore,
             ).then((onValue){
               leaderboardController.fetchUserData();
             });
+          }else{
+
+
           }
         } catch (e) {
           print('Error updating remote high score: $e');
@@ -138,18 +152,21 @@ class GameController extends GetxController {
 
   }
 
-  void increaseScore(String animalType) {
+  Future<void> increaseScore(String animalType) async {
     final points = AppConstants.animalScores[animalType] ?? 0;
     score.value += points;
     animalKills[animalType] = (animalKills[animalType] ?? 0) + 1;
 
     if (!_highScoreAlreadyBroken && score.value > currentHighScore.value) {
+      final musicController = Get.find<MusicController>();
+      await musicController.playSfx(AppConstants.highScoreSound);
       _highScoreAlreadyBroken = true;
       highScoreBroken.value = true;
       _highScoreTimer?.cancel();
       _highScoreTimer = Timer(Duration(seconds: 2), () => highScoreBroken.value = false);
-      audioPlayer.play(AssetSource(AppConstants.highScoreSound));
       currentHighScore.value = score.value;
+
+      // audioPlayer.play(AssetSource(AppConstants.highScoreSound));
     }
   }
   void deductLife() {
@@ -164,15 +181,22 @@ class GameController extends GetxController {
     }
   }
 
+
   Future<void> playSliceSound(String animalType) async {
     final sound = AppConstants.animalSoundAssets[animalType];
     if (sound != null) {
-      await audioPlayer.play(AssetSource(sound));
+      final musicController = Get.find<MusicController>();
+      musicController.playSfx(sound);
     }
   }
 
+
   Future<void> playExplosionSound() async {
-    await audioPlayer.play(AssetSource(AppConstants.explosionSound));
+    // Anywhere in your app
+    final musicController = Get.find<MusicController>();
+    // await musicController.playSfx(AppConstants.explosionSound);
+    musicController.playSfx(AppConstants.explosionSound);
+
   }
 
 
