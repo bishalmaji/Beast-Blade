@@ -2,6 +2,7 @@ import 'package:clash_duo/core/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/controllers/music_controller.dart';
 import '../widgets/main_menu2.dart';
 import 'auth_screen.dart';
 
@@ -25,7 +26,14 @@ class _SplashScreenState extends State<SplashScreen> {
     // final username = prefs.getString(AppConstants.username);
 
 
-    Get.offAll(() => token != null  ? MainMenu2() : AuthScreen());
+    if(token!=null)
+    {
+      Get.offAll(() =>  MainMenu2());
+    }
+    else{
+      Get.offAll(() => AuthScreen());
+
+    }
   }
 
   @override
