@@ -1,18 +1,12 @@
-
-import 'dart:convert';
-import 'dart:math';
-import 'package:clash_duo/core/constants.dart';
 import 'package:clash_duo/core/widgets/loading_bubble.dart';
 import 'package:clash_duo/game/brute_ninja_game.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:video_player/video_player.dart';
-
 import '../app_theme.dart';
 import '../core/controllers/game_controller.dart';
 import '../core/controllers/leaderboard_controller.dart';
@@ -20,7 +14,6 @@ import '../core/models/user_model.dart';
 import '../core/widgets/game_hud.dart';
 import '../core/widgets/glass_container.dart';
 import '../core/widgets/shadow_text.dart';
-import '../utils/high_score_manager.dart';
 import 'package:lottie/lottie.dart';
 
 
@@ -46,6 +39,7 @@ class _MainMenu2State extends State<MainMenu2> {
   @override
   void initState() {
     super.initState();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     _leaderboardController.fetchLeaderboards();
     _leaderboardController.fetchUserData();
     _controller = VideoPlayerController.asset('assets/video/bg.mp4')
@@ -66,31 +60,11 @@ class _MainMenu2State extends State<MainMenu2> {
   @override
   void dispose() {
     _controller.dispose();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
     super.dispose();
   }
 
-  // Future<void> _fetchDummyLeaderboard() async {
-  //   final response = await http.get(Uri.parse('https://randomuser.me/api/?results=10'));
-  //   if (response.statusCode == 200) {
-  //     final data = json.decode(response.body);
-  //     final random = Random();
-  //
-  //     setState(() {
-  //       leaderboardData = data['results'].map((user) {
-  //         final animal = animals[random.nextInt(animals.length)];
-  //         final count = random.nextInt(10000) + 500;
-  //
-  //         return {
-  //           'username': '${user['name']['first']} ${user['name']['last']}',
-  //           'animal': animal,
-  //           'killCount': count,
-  //           'picture': user['picture']['medium'],
-  //
-  //         };
-  //       }).toList();
-  //     });
-  //   }
-  // }
 
   @override
   Widget build(BuildContext context) {
@@ -114,16 +88,6 @@ class _MainMenu2State extends State<MainMenu2> {
 
   Widget _buildMainMenuPage(Size size, ThemeData theme) {
     return Container(
-      // decoration: BoxDecoration(
-      //   image: DecorationImage(
-      //     image: AssetImage('assets/images/devil_kitchen_bg.jpeg'),
-      //     fit: BoxFit.cover,
-      //     colorFilter: ColorFilter.mode(
-      //       Colors.black.withOpacity(0.4),
-      //       BlendMode.darken,
-      //     ),
-      //   ),
-      // ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
@@ -322,99 +286,6 @@ class _MainMenu2State extends State<MainMenu2> {
       ),
     );
   }
-  // void _showInstructionsSheet(BuildContext context) {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return Container(
-  //         width: double.infinity,
-  //         height: 300,
-  //         decoration: BoxDecoration(
-  //           gradient: LinearGradient(
-  //             begin: Alignment.topCenter,
-  //             end: Alignment.bottomCenter,
-  //             colors: [
-  //               AppTheme.primaryColorDark,
-  //               AppTheme.backgroundColor,
-  //             ],
-  //           ),
-  //         ),
-  //         child: Column(
-  //           children: [
-  //             Text('Slice the brutes to score points!'),
-  //             Text('Avoid bombs and dangerous items!'),
-  //             SizedBox(height: 10),
-  //             Text('Use power-ups to gain advantages!'),
-  //           ],
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-  // void _showModalBottomSheet(BuildContext context) {
-  //   showModalBottomSheet(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return Container(
-  //         width: double.infinity,
-  //         height: 300,
-  //         decoration: BoxDecoration(
-  //           gradient: LinearGradient(
-  //             begin: Alignment.topCenter,
-  //             end: Alignment.bottomCenter,
-  //             colors: [
-  //               Colors.blueAccent, Colors.blue
-  //             ],
-  //           ),
-  //         ),
-  //         child: Column(
-  //           children: [
-  //             AppBar(
-  //               title: const Text('Game Settings',
-  //                   style: TextStyle(color: Colors.white)),
-  //               centerTitle: true,
-  //               backgroundColor: Colors.transparent,
-  //               elevation: 0, iconTheme: const IconThemeData(color: Colors.white),
-  //             ),
-  //             Expanded(
-  //               child: ListView(
-  //                 padding: EdgeInsets.zero,
-  //                 children: [
-  //                   SwitchListTile(
-  //                     title: const Text('Sound Effects',
-  //                         style: TextStyle(color: Colors.white)),
-  //                     value: true,
-  //                     onChanged: (value) {
-  //                       // Placeholder for sound toggle
-  //                     },
-  //                   ),
-  //                   SwitchListTile(
-  //                     title: const Text('Vibration',
-  //                         style: TextStyle(color: Colors.white)),
-  //                     value: true,
-  //                     onChanged: (value) {
-  //                       // Placeholder for vibration toggle
-  //                     },
-  //                   ),
-  //                   const Divider(color: Colors.white24),
-  //                   ListTile(
-  //                     title: const Text('Reset Progress',
-  //                         style: TextStyle(color: Colors.redAccent)),
-  //                     leading: const Icon(Icons.restart_alt, color: Colors.redAccent),
-  //                     onTap: () {
-  //                       // Placeholder for reset progress
-  //                     },
-  //                   ),
-  //                 ],
-  //               ),
-  //             ),
-  //           ],
-  //         ),
-  //       );
-  //     },
-  //   );
-  // }
-  // 2. Update Settings Bottom Sheet (replace existing _showModalBottomSheet)
   void _showModalBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -494,7 +365,6 @@ class _MainMenu2State extends State<MainMenu2> {
     );
   }
 
-// NEW: Helper widget for settings items
   Widget _buildSettingsTile({required IconData icon, required String label, required bool value}) {
     return Container(
       margin: EdgeInsets.only(bottom: 8),
@@ -534,81 +404,6 @@ class _MainMenu2State extends State<MainMenu2> {
     );
   }
 
-// 3. Update Leaderboard Items (modify _buildAnimalLeaderboardItem)
-//   Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index, int uHighScore, String userName) {
-//     final rankColors = [
-//       Colors.amber[300]!,
-//       Colors.grey[400]!,
-//       Colors.brown[300]!,
-//       AppTheme.accentColor,
-//     ];
-//
-//     return Container(
-//       margin: EdgeInsets.symmetric(vertical: 6, horizontal: 16),
-//       child: GlassmorphicContainer(
-//         width: double.infinity,
-//         height: 60,
-//         borderRadius: 15,
-//         blur: 20,
-//         border: 1,
-//         linearGradient: LinearGradient(
-//           colors: [
-//             Colors.white.withOpacity(0.2),
-//             Colors.white.withOpacity(0.05),
-//           ],
-//         ),
-//         borderGradient: LinearGradient(
-//           colors: [
-//             Colors.white.withOpacity(0.3),
-//             Colors.white.withOpacity(0.1),
-//           ],
-//         ),
-//         child: ListTile(
-//           leading: CircleAvatar(
-//             radius: 24,
-//             backgroundColor: rankColors[index % rankColors.length],
-//             child: Center(
-//               child: Text(
-//                 '${index + 1}',
-//                 style: TextStyle(
-//                   color: Colors.white,
-//                   fontWeight: FontWeight.bold,
-//                   fontSize: index == 0 ? 20 : 16,
-//                 ),
-//               ),
-//             ),
-//           ),
-//           title: Text(
-//             item.username,
-//             style: TextStyle(
-//               color: Colors.white,
-//               fontWeight: item.username == userName ? FontWeight.bold : FontWeight.normal,
-//             ),
-//           ),
-//           subtitle: Text(
-//             '${item.mostKilledAnimalCount} kills',
-//             style: TextStyle(color: Colors.white70, fontSize: 12),
-//           ),
-//           trailing: Column(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               Text('SCORE', style: TextStyle(color: Colors.white54, fontSize: 12)),
-//               Text(
-//                 item.username == userName ? '$uHighScore' : '${item.highestScore}',
-//                 style: TextStyle(
-//                   color: AppTheme.accentColor,
-//                   fontSize: 18,
-//                   fontWeight: FontWeight.bold,
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-
-// 4. Update How to Play Sheet (replace existing _showInstructionsSheet)
   void _showInstructionsSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
@@ -663,8 +458,6 @@ class _MainMenu2State extends State<MainMenu2> {
       ),
     );
   }
-
-// NEW: Helper widget for instruction steps
   Widget _buildInstructionStep({required IconData icon, required String title, required String description}) {
     return Container(
       margin: EdgeInsets.only(bottom: 20),
@@ -901,6 +694,5 @@ class _MainMenu2State extends State<MainMenu2> {
       return total + (animalScores[entry.key]! * entry.value);
     });
   }
-
 
 }

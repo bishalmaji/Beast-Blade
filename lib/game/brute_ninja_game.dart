@@ -11,7 +11,6 @@ import 'package:get/get.dart';
 import 'components/brute.dart';
 import 'components/knife2.dart';
 import 'components/slice2.dart';
-import 'components/slice_line.dart' as slice_line;
 
 class BruteNinjaGame extends FlameGame with PanDetector {
   final double horizontalPadding = AppConstants.horizontalPadding;
@@ -25,7 +24,7 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   double gameTime = 0.0;
   static const double maxBombChance = 0.5;
   static const double baseBombChance = 0.1;
-  static const double bombChanceIncreaseRate = 0.005; // Reaches max in (0.5-0.1)/0.005 = 80 seconds
+  static const double bombChanceIncreaseRate = 0.005;
 
   static const double baseSpread = 80.0;
   static const double maxSpread = 120.0;
@@ -53,6 +52,15 @@ class BruteNinjaGame extends FlameGame with PanDetector {
       repeat: true,
       onTick: _spawn,
     ));
+
+    // Listen for game state changes
+    ever(gameController.gameState, (GameState state) {
+      if (state == GameState.paused) {
+        pauseEngine();
+      } else if (state == GameState.playing) {
+        resumeEngine();
+      }
+    });
   }
   void _spawn() {
     // Calculate current bomb chance
@@ -69,12 +77,6 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   }
 
   void _spawnAnimal() {
-    // Calculate progressive difficulty values
-    final currentSpread = min(
-      baseSpread + (gameTime * spreadIncreaseRate),
-      maxSpread,
-    );
-
     final speedFactor = min(
       baseSpeedFactor + (gameTime * speedIncreaseRate),
       maxSpeedFactor,
@@ -117,8 +119,11 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     fruits.add(bomb);
   }
 
+
   @override
   void onPanUpdate(DragUpdateInfo info) {
+    if (gameController.gameState.value != GameState.playing) return;
+
     final touchPosition = info.eventPosition.widget;
     knife.updatePosition(touchPosition);
     _checkSlice(touchPosition);
@@ -146,7 +151,6 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     fruits.remove(fruit);
 
     addAll(_createSlices(fruit));
-    // add(slice_line.SliceLine(position.clone()));
     _createSliceParticles(position);
 
     gameController.increaseScore(fruit.type);
