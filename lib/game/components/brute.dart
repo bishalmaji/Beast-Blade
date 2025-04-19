@@ -28,7 +28,7 @@ class Brute extends SpriteComponent with HasGameRef {
       anchor = Anchor.center;
       _isLoaded = true;
     } catch (e) {
-      print('Failed to load Brute sprite: $e');
+      // print('Failed to load Brute sprite: $e');
       // Consider adding a fallback sprite here
       rethrow; // Remove this if you add fallback handling
     }

@@ -30,10 +30,6 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   static const double maxSpread = 120.0;
   static const double spreadIncreaseRate = 0.5; // Reaches max in (120-80)/0.5 = 80 seconds
 
-  // static const double baseSpeedFactor = 1.0;
-  // static const double maxSpeedFactor = 2.0;
-  // static const double speedIncreaseRate = 0.0125; // Reaches max in (2-1)/0.0125 = 80 seconds
-
   static const double baseSpeedFactor = 1.0;
   static const double maxSpeedFactor = 1.5; // Reduced from 2.0
   static const double speedIncreaseRate = 0.005; // Reduced from 0.0125
@@ -127,17 +123,6 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     final assetPath = AppConstants.animalAssets[
     _random.nextInt(AppConstants.animalAssets.length)];
 
-    // final fruit = Brute(
-    //   position: Vector2(
-    //     horizontalPadding + _random.nextDouble() * (size.x - 2 * horizontalPadding),
-    //     size.y + 50,
-    //   ),
-    //   velocity: Vector2(
-    //     (_random.nextDouble() - 0.5) * 80, // Progressive horizontal spread
-    //     (-_random.nextDouble() * 600 - 500) * speedFactor, // Progressive speed
-    //   ),
-    //   type: assetPath,
-    // );
     final fruit = Brute(
       position: Vector2(
         horizontalPadding + _random.nextDouble() * (size.x - 2 * horizontalPadding),

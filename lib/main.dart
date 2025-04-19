@@ -4,6 +4,7 @@
   import 'core/controllers/auth_controller.dart';
   import 'core/controllers/game_controller.dart';
   import 'core/controllers/leaderboard_controller.dart';
+import 'core/controllers/music_controller.dart';
 
   void main() async {
     WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,7 @@
       Get.lazyPut(() => AuthController());
       Get.lazyPut(() => GameController());
       Get.lazyPut(() => LeaderboardController());
+      Get.lazyPut(() => MusicController());
     }
   }
 

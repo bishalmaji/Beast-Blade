@@ -32,7 +32,7 @@ class AppConstants {
   static const List<String> animalAssets = [pigImage,horseImage,chickenImage, sheepImage,insectImage];
 
   static const double gravity = 500;
-  static Vector2 fruitSize = Vector2(120, 100);
+  static Vector2 fruitSize = Vector2(100, 90);
 
 
   static const Map<String, String> animalCutAssets = {
