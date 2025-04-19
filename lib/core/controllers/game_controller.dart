@@ -37,12 +37,12 @@ class GameController extends GetxController {
 
 
 
-  void autoPause() {
-    if (gameState.value == GameState.playing) {
-      gameState.value = GameState.paused;
-      _autoPaused = true;
-    }
-  }
+  // void autoPause() {
+  //   if (gameState.value == GameState.playing) {
+  //     gameState.value = GameState.paused;
+  //     _autoPaused = true;
+  //   }
+  // }
 
 // Add this to your GameController class
   void togglePause() {
@@ -86,13 +86,14 @@ class GameController extends GetxController {
 
   void resumeGame() {
     gameState.value = GameState.playing;
-
   }
 
   Future<void> endGame() async {
-    Future.delayed(Duration(milliseconds: 500)).then((onValue) async {
+    Future.delayed(Duration(milliseconds: 400)).then((onValue) async {
       if (gameState.value != GameState.gameOver) {
+        togglePause();
         gameState.value = GameState.gameOver;
+
         await HighScoreManager.saveHighScore(score.value, currentMode.value);
         currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
 

@@ -16,6 +16,8 @@ import '../core/widgets/glass_container.dart';
 import '../core/widgets/shadow_text.dart';
 import 'package:lottie/lottie.dart';
 
+import '../game/game_screen.dart';
+
 
 class MainMenu2 extends StatefulWidget {
   @override
@@ -255,6 +257,23 @@ class _MainMenu2State extends State<MainMenu2> {
       ),
     );
   }
+  // void _startGame(BuildContext context, GameType type) {
+  //   final controller = Get.find<GameController>();
+  //   controller.startGame(type);
+  //
+  //   Navigator.push(
+  //     context,
+  //     MaterialPageRoute(
+  //       builder: (context) => Scaffold(
+  //         body: GameWidget(
+  //           game: BruteNinjaGame(),
+  //           overlayBuilderMap: {'hud': (context, game) => GameHUD()},
+  //           initialActiveOverlays: const ['hud'],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
   void _startGame(BuildContext context, GameType type) {
     final controller = Get.find<GameController>();
     controller.startGame(type);
@@ -262,12 +281,8 @@ class _MainMenu2State extends State<MainMenu2> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => Scaffold(
-          body: GameWidget(
-            game: BruteNinjaGame(),
-            overlayBuilderMap: {'hud': (context, game) => GameHUD()},
-            initialActiveOverlays: const ['hud'],
-          ),
+        builder: (context) => GameScreen(
+          game: BruteNinjaGame(),
         ),
       ),
     );

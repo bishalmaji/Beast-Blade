@@ -329,8 +329,7 @@ class GameHUD extends StatelessWidget {
                       onPressed: () {
                         controller.startGame(GameType.threeLives);
                         Navigator.pop(context);
-                        // controller.resetGame();
-                        // Navigator.pop(context);
+             
                       },
                       colors: [Colors.greenAccent, Colors.green],
 
@@ -343,8 +342,9 @@ class GameHUD extends StatelessWidget {
 
                       onPressed: () {
                         controller.resetGame();
-                        Navigator.popUntil(context, (route) => route.isFirst);
-                      },
+                        Navigator.pop(context); // Close dialog
+                        Navigator.pop(context);
+                        },
                     ),
                   ],
                 ),
