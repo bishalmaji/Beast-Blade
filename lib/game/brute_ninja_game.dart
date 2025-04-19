@@ -34,9 +34,44 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   static const double maxSpeedFactor = 2.0;
   static const double speedIncreaseRate = 0.0125; // Reaches max in (2-1)/0.0125 = 80 seconds
 
+  double _gradientAngle = 0;
+  final _gradientSpeed = 0.5;
+  final _gradientColors = [
+    Colors.deepPurple.shade900,
+    Colors.indigo.shade900,
+    Colors.purple.shade800,
+  ];
 
   @override
+  void render(Canvas canvas) {
+    // Get proper size conversion from Vector2 to Size
+    final screenSize = size.toSize();
+    final center = screenSize.center(Offset.zero);
+
+    // Draw animated background
+    _drawAnimatedBackground(canvas, screenSize, center);
+
+    // Render game elements on top
+    super.render(canvas);
+  }
+  void _drawAnimatedBackground(Canvas canvas, Size size, Offset center) {
+    final rect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final gradient = LinearGradient(
+      colors: _gradientColors,
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      transform: GradientRotation(_gradientAngle),
+    );
+
+    canvas.drawRect(
+      rect,
+      Paint()..shader = gradient.createShader(rect),
+    );
+  }
+  @override
   Future<void> onLoad() async {
+    Get.put<BruteNinjaGame>(this); // Register with GetX
+
     await images.loadAll([
       ...AppConstants.animalAssets,
       ...AppConstants.animalCutAssets.values,
@@ -59,6 +94,9 @@ class BruteNinjaGame extends FlameGame with PanDetector {
         pauseEngine();
       } else if (state == GameState.playing) {
         resumeEngine();
+      }
+      else if (state == GameState.gameOver) {
+        pauseEngine();
       }
     });
   }
@@ -180,9 +218,8 @@ class BruteNinjaGame extends FlameGame with PanDetector {
         ),
       ),
     ));
-
-    gameController.endGame();
     gameController.playExplosionSound();
+    gameController.endGame();
   }
   void _createSliceParticles(Vector2 position) {
     add(ParticleSystemComponent(
@@ -252,6 +289,7 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   @override
   void update(double dt) {
     super.update(dt);
+    _gradientAngle = (_gradientAngle + dt * _gradientSpeed) % (2 * pi);
     gameTime += dt;
 
     fruits.removeWhere((fruit) {

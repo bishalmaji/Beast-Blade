@@ -87,44 +87,30 @@ class _MainMenu2State extends State<MainMenu2> {
   }
 
   Widget _buildMainMenuPage(Size size, ThemeData theme) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.deepPurple.shade800,
-            Colors.deepPurple.shade900,
-            Colors.black,
-          ],
-          stops: [0.1, 0.5, 0.9],
-        ),
-      ),
-      child: Stack(
-        children: [
-          //optional
-          // Positioned.fill(
-          //   child: Lottie.asset(
-          //     'assets/anim/particles.json',
-          //     fit: BoxFit.cover,
-          //     // opacity: 0.1,
-          //   ),
-          // ),
-
-          Column(
-            children: [
-              const Spacer(flex: 2),
-              _buildAnimatedTitle(theme),
-              const Spacer(flex: 3),
-              _buildCircularPlayButton(),
-              const Spacer(flex: 2),
-              _buildGameModeButtons(theme),
-              const Spacer(flex: 1),
-              _buildNavigationIndicator(),
-            ],
+    return Stack(
+      children: [
+        //optional
+        Positioned.fill(
+          child: Lottie.asset(
+            'assets/anim/bg.json',
+            fit: BoxFit.cover,
+            // opacity: 0.1,
           ),
-        ],
-      ),
+        ),
+
+        Column(
+          children: [
+            const Spacer(flex: 2),
+            _buildAnimatedTitle(theme),
+            const Spacer(flex: 3),
+            _buildCircularPlayButton(),
+            const Spacer(flex: 2),
+            _buildGameModeButtons(theme),
+            const Spacer(flex: 1),
+            _buildNavigationIndicator(),
+          ],
+        ),
+      ],
     );
   }
   Widget _buildAnimatedTitle(ThemeData theme) {

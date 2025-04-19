@@ -90,14 +90,14 @@ class GameController extends GetxController {
   }
 
   Future<void> endGame() async {
-    if (gameState.value != GameState.gameOver) {
-      gameState.value = GameState.gameOver;
-      await HighScoreManager.saveHighScore(score.value, currentMode.value);
-      currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
+    Future.delayed(Duration(milliseconds: 500)).then((onValue) async {
+      if (gameState.value != GameState.gameOver) {
+        gameState.value = GameState.gameOver;
+        await HighScoreManager.saveHighScore(score.value, currentMode.value);
+        currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
 
 
         try {
-          print("to be updated bradie data=${animalKills.value}");
           LeaderboardController leaderboardController = Get.find<LeaderboardController>();
           await leaderboardController.updateAnimalPoints(animalKills.value);
 
@@ -118,10 +118,11 @@ class GameController extends GetxController {
           }
         } catch (e) {
           print('Error updating remote high score: $e');
-          Get.snackbar('Error', 'Failed to update leaderboard');
+          Get.snackbar('Error', 'Something went wrong!');
         }
 
-    }
+      }
+    });
   }
   Future<void> resetGame() async {
     score.value = 0;

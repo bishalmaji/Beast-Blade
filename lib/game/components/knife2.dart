@@ -16,4 +16,12 @@ class Knife2Component extends SpriteComponent with HasGameRef<BruteNinjaGame> {
   void updatePosition(Vector2 newPosition) {
     position = newPosition;
   }
+  // In Knife2Component class
+
+  void resetPosition() {
+    position = Vector2(
+        game.size.x / 2,
+        game.size.y - 50 // Example initial position
+    );
+  }
 }
