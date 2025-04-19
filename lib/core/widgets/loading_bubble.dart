@@ -7,7 +7,7 @@ class LoadingBubbles extends StatefulWidget {
   const LoadingBubbles({
     super.key,
     this.color = Colors.white,
-    this.size = 40,
+    this.size = 30,
   });
 
   @override

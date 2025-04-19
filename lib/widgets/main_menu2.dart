@@ -2,6 +2,7 @@
 import 'dart:convert';
 import 'dart:math';
 import 'package:clash_duo/core/constants.dart';
+import 'package:clash_duo/core/widgets/loading_bubble.dart';
 import 'package:clash_duo/game/brute_ninja_game.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import '../core/controllers/game_controller.dart';
 import '../core/controllers/leaderboard_controller.dart';
 import '../core/models/user_model.dart';
 import '../core/widgets/game_hud.dart';
+import '../core/widgets/glass_container.dart';
 import '../core/widgets/shadow_text.dart';
 import '../utils/high_score_manager.dart';
 import 'package:lottie/lottie.dart';
@@ -112,18 +114,38 @@ class _MainMenu2State extends State<MainMenu2> {
 
   Widget _buildMainMenuPage(Size size, ThemeData theme) {
     return Container(
+      // decoration: BoxDecoration(
+      //   image: DecorationImage(
+      //     image: AssetImage('assets/images/devil_kitchen_bg.jpeg'),
+      //     fit: BoxFit.cover,
+      //     colorFilter: ColorFilter.mode(
+      //       Colors.black.withOpacity(0.4),
+      //       BlendMode.darken,
+      //     ),
+      //   ),
+      // ),
       decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage('assets/images/devil_kitchen_bg.jpeg'),
-          fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(
-            Colors.black.withOpacity(0.4),
-            BlendMode.darken,
-          ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Colors.deepPurple.shade800,
+            Colors.deepPurple.shade900,
+            Colors.black,
+          ],
+          stops: [0.1, 0.5, 0.9],
         ),
       ),
       child: Stack(
         children: [
+          //optional
+          // Positioned.fill(
+          //   child: Lottie.asset(
+          //     'assets/anim/particles.json',
+          //     fit: BoxFit.cover,
+          //     // opacity: 0.1,
+          //   ),
+          // ),
 
           Column(
             children: [
@@ -181,7 +203,7 @@ class _MainMenu2State extends State<MainMenu2> {
       child: SizedBox(
         width: 240,
         height: 240,
-        child: Lottie.asset('assets/anim/play.json', fit: BoxFit.cover),
+        child: Lottie.asset('assets/anim/play2.json', fit: BoxFit.cover),
       ),
     );
   }
@@ -213,31 +235,46 @@ class _MainMenu2State extends State<MainMenu2> {
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 40),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(15),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.white30),
-              borderRadius: BorderRadius.circular(15),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 24, color: Colors.white),
-                const SizedBox(width: 12),
-                Text(
-                  label,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    letterSpacing: 1.1,
+      child: GlassmorphicContainer(
+        width: double.infinity,
+        height: 60,
+        borderRadius: 15,
+        blur: 20,
+        border: 1,
+        linearGradient: LinearGradient(
+          colors: [
+            Colors.white.withOpacity(0.2),
+            Colors.white.withOpacity(0.05),
+          ],
+        ),
+        borderGradient: LinearGradient(
+          colors: [
+            Colors.white.withOpacity(0.3),
+            Colors.white.withOpacity(0.1),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(15),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 24, color: Colors.white),
+                  const SizedBox(width: 12),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      letterSpacing: 1.1,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -285,175 +322,471 @@ class _MainMenu2State extends State<MainMenu2> {
       ),
     );
   }
-  void _showInstructionsSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (BuildContext context) {
-        return Container(
-          width: double.infinity,
-          height: 300,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                AppTheme.primaryColorDark,
-                AppTheme.backgroundColor,
-              ],
-            ),
-          ),
-          child: Column(
-            children: [
-              Text('Slice the brutes to score points!'),
-              Text('Avoid bombs and dangerous items!'),
-              SizedBox(height: 10),
-              Text('Use power-ups to gain advantages!'),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  // void _showInstructionsSheet(BuildContext context) {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return Container(
+  //         width: double.infinity,
+  //         height: 300,
+  //         decoration: BoxDecoration(
+  //           gradient: LinearGradient(
+  //             begin: Alignment.topCenter,
+  //             end: Alignment.bottomCenter,
+  //             colors: [
+  //               AppTheme.primaryColorDark,
+  //               AppTheme.backgroundColor,
+  //             ],
+  //           ),
+  //         ),
+  //         child: Column(
+  //           children: [
+  //             Text('Slice the brutes to score points!'),
+  //             Text('Avoid bombs and dangerous items!'),
+  //             SizedBox(height: 10),
+  //             Text('Use power-ups to gain advantages!'),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+  // void _showModalBottomSheet(BuildContext context) {
+  //   showModalBottomSheet(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return Container(
+  //         width: double.infinity,
+  //         height: 300,
+  //         decoration: BoxDecoration(
+  //           gradient: LinearGradient(
+  //             begin: Alignment.topCenter,
+  //             end: Alignment.bottomCenter,
+  //             colors: [
+  //               Colors.blueAccent, Colors.blue
+  //             ],
+  //           ),
+  //         ),
+  //         child: Column(
+  //           children: [
+  //             AppBar(
+  //               title: const Text('Game Settings',
+  //                   style: TextStyle(color: Colors.white)),
+  //               centerTitle: true,
+  //               backgroundColor: Colors.transparent,
+  //               elevation: 0, iconTheme: const IconThemeData(color: Colors.white),
+  //             ),
+  //             Expanded(
+  //               child: ListView(
+  //                 padding: EdgeInsets.zero,
+  //                 children: [
+  //                   SwitchListTile(
+  //                     title: const Text('Sound Effects',
+  //                         style: TextStyle(color: Colors.white)),
+  //                     value: true,
+  //                     onChanged: (value) {
+  //                       // Placeholder for sound toggle
+  //                     },
+  //                   ),
+  //                   SwitchListTile(
+  //                     title: const Text('Vibration',
+  //                         style: TextStyle(color: Colors.white)),
+  //                     value: true,
+  //                     onChanged: (value) {
+  //                       // Placeholder for vibration toggle
+  //                     },
+  //                   ),
+  //                   const Divider(color: Colors.white24),
+  //                   ListTile(
+  //                     title: const Text('Reset Progress',
+  //                         style: TextStyle(color: Colors.redAccent)),
+  //                     leading: const Icon(Icons.restart_alt, color: Colors.redAccent),
+  //                     onTap: () {
+  //                       // Placeholder for reset progress
+  //                     },
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //           ],
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+  // 2. Update Settings Bottom Sheet (replace existing _showModalBottomSheet)
   void _showModalBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      builder: (BuildContext context) {
-        return Container(
-          width: double.infinity,
-          height: 300,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
-                Colors.blueAccent, Colors.blue
-              ],
-            ),
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.6,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.deepPurple.shade800.withOpacity(0.95),
+              Colors.deepPurple.shade900.withOpacity(0.95),
+            ],
           ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
-              AppBar(
-                title: const Text('Game Settings',
-                    style: TextStyle(color: Colors.white)),
-                centerTitle: true,
-                backgroundColor: Colors.transparent,
-                elevation: 0, iconTheme: const IconThemeData(color: Colors.white),
+              // Drag handle
+              Center(
+                child: Container(
+                  width: 60,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.white54,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
+              SizedBox(height: 20),
+              Text('SETTINGS',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.5)),
+              SizedBox(height: 30),
               Expanded(
                 child: ListView(
-                  padding: EdgeInsets.zero,
+                  physics: BouncingScrollPhysics(),
                   children: [
-                    SwitchListTile(
-                      title: const Text('Sound Effects',
-                          style: TextStyle(color: Colors.white)),
-                      value: true,
-                      onChanged: (value) {
-                        // Placeholder for sound toggle
-                      },
+                    _buildSettingsSection('Audio', [
+                      _buildSettingsTile(
+                        icon: Icons.volume_up,
+                        label: 'Sound Effects',
+                        value: true,
+                      ),
+                      _buildSettingsTile(
+                        icon: Icons.music_note,
+                        label: 'Background Music',
+                        value: true,
+                      ),
+                    ]),
+                    _buildSettingsSection('Gameplay', [
+                      _buildSettingsTile(
+                        icon: Icons.vibration,
+                        label: 'Vibration',
+                        value: true,
+                      ),
+                      _buildSettingsTile(
+                        icon: Icons.speed,
+                        label: 'Performance Mode',
+                        value: false,
+                      ),
+                    ]),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+// NEW: Helper widget for settings items
+  Widget _buildSettingsTile({required IconData icon, required String label, required bool value}) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: SwitchListTile(
+        title: Text(label, style: TextStyle(color: Colors.white)),
+        value: value,
+        secondary: Icon(icon, color: Colors.white70),
+        activeColor: AppTheme.accentColor,
+        inactiveTrackColor: Colors.white24,
+        onChanged: (bool value) {},
+      ),
+    );
+  }
+  Widget _buildSettingsSection(String title, List<Widget> tiles) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.1,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ...tiles,
+        ],
+      ),
+    );
+  }
+
+// 3. Update Leaderboard Items (modify _buildAnimalLeaderboardItem)
+//   Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index, int uHighScore, String userName) {
+//     final rankColors = [
+//       Colors.amber[300]!,
+//       Colors.grey[400]!,
+//       Colors.brown[300]!,
+//       AppTheme.accentColor,
+//     ];
+//
+//     return Container(
+//       margin: EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+//       child: GlassmorphicContainer(
+//         width: double.infinity,
+//         height: 60,
+//         borderRadius: 15,
+//         blur: 20,
+//         border: 1,
+//         linearGradient: LinearGradient(
+//           colors: [
+//             Colors.white.withOpacity(0.2),
+//             Colors.white.withOpacity(0.05),
+//           ],
+//         ),
+//         borderGradient: LinearGradient(
+//           colors: [
+//             Colors.white.withOpacity(0.3),
+//             Colors.white.withOpacity(0.1),
+//           ],
+//         ),
+//         child: ListTile(
+//           leading: CircleAvatar(
+//             radius: 24,
+//             backgroundColor: rankColors[index % rankColors.length],
+//             child: Center(
+//               child: Text(
+//                 '${index + 1}',
+//                 style: TextStyle(
+//                   color: Colors.white,
+//                   fontWeight: FontWeight.bold,
+//                   fontSize: index == 0 ? 20 : 16,
+//                 ),
+//               ),
+//             ),
+//           ),
+//           title: Text(
+//             item.username,
+//             style: TextStyle(
+//               color: Colors.white,
+//               fontWeight: item.username == userName ? FontWeight.bold : FontWeight.normal,
+//             ),
+//           ),
+//           subtitle: Text(
+//             '${item.mostKilledAnimalCount} kills',
+//             style: TextStyle(color: Colors.white70, fontSize: 12),
+//           ),
+//           trailing: Column(
+//             mainAxisAlignment: MainAxisAlignment.center,
+//             children: [
+//               Text('SCORE', style: TextStyle(color: Colors.white54, fontSize: 12)),
+//               Text(
+//                 item.username == userName ? '$uHighScore' : '${item.highestScore}',
+//                 style: TextStyle(
+//                   color: AppTheme.accentColor,
+//                   fontSize: 18,
+//                   fontWeight: FontWeight.bold,
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+
+// 4. Update How to Play Sheet (replace existing _showInstructionsSheet)
+  void _showInstructionsSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        height: MediaQuery.of(context).size.height * 0.6,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.deepPurple.shade800.withOpacity(0.95),
+              Colors.deepPurple.shade900.withOpacity(0.95),
+            ],
+          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Column(
+            children: [
+              // Drag handle
+              Center(child: Container(width: 60, height: 4, color: Colors.white54)),
+              SizedBox(height: 20),
+              Text('HOW TO PLAY', style: TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.bold)),
+              SizedBox(height: 30),
+              Expanded(
+                child: ListView(
+                  children: [
+                    _buildInstructionStep(
+                      icon: Icons.touch_app,
+                      title: "Tap & Swipe",
+                      description: "Tap to start, swipe to slice enemies",
                     ),
-                    SwitchListTile(
-                      title: const Text('Vibration',
-                          style: TextStyle(color: Colors.white)),
-                      value: true,
-                      onChanged: (value) {
-                        // Placeholder for vibration toggle
-                      },
+                    _buildInstructionStep(
+                      icon: Icons.warning,
+                      title: "Avoid Obstacles",
+                      description: "Dodge bombs and dangerous objects",
                     ),
-                    const Divider(color: Colors.white24),
-                    ListTile(
-                      title: const Text('Reset Progress',
-                          style: TextStyle(color: Colors.redAccent)),
-                      leading: const Icon(Icons.restart_alt, color: Colors.redAccent),
-                      onTap: () {
-                        // Placeholder for reset progress
-                      },
+                    _buildInstructionStep(
+                      icon: Icons.stars,
+                      title: "Collect Powerups",
+                      description: "Grab bonuses for special abilities",
                     ),
                   ],
                 ),
               ),
             ],
           ),
-        );
-      },
+        ),
+      ),
+    );
+  }
+
+// NEW: Helper widget for instruction steps
+  Widget _buildInstructionStep({required IconData icon, required String title, required String description}) {
+    return Container(
+      margin: EdgeInsets.only(bottom: 20),
+      padding: EdgeInsets.all(15),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppTheme.accentColor, size: 32),
+          SizedBox(width: 15),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                Text(description, style: TextStyle(color: Colors.white70, fontSize: 14)),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
   Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index,int uHighScore,String userName) {
 
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 5),
-      child: ListTile(
-        leading: Stack(
-          alignment: Alignment.topRight,
-          children: [
-            CircleAvatar(
-              radius: 28,
-              backgroundColor: Colors.grey.shade300,
-              child: ClipOval(
-                child: SizedBox.fromSize(
-                  size: const Size(56, 56),
-                  child: SvgPicture.network(
-                    item.userImage,
-                    placeholderBuilder: (context) => const CircularProgressIndicator(),
-                    semanticsLabel: 'User Image',
-                    fit: BoxFit.cover,
+      padding: const EdgeInsets.only(left: 20.0,bottom: 10),
+      child: GlassmorphicContainer(
+        width: double.infinity,
+        height: 84,
+        borderRadius:10,
+        blur: 20,
+        border: 1,
+        linearGradient: LinearGradient(
+          colors: [
+            Colors.white.withOpacity(0.2),
+            Colors.white.withOpacity(0.05),
+          ],
+        ),
+        borderGradient: LinearGradient(
+          colors: [
+            Colors.white.withOpacity(0.3),
+            Colors.white.withOpacity(0.1),
+          ],
+        ),
+        child: ListTile(
+          titleAlignment: ListTileTitleAlignment.top,
+          leading: Stack(
+            alignment: Alignment.topRight,
+            children: [
+              CircleAvatar(
+                radius: 28,
+                backgroundColor: Colors.grey.shade300,
+                child: ClipOval(
+                  child: SizedBox.fromSize(
+                    size: const Size(56, 56),
+                    child: SvgPicture.network(
+                      item.userImage,
+                      placeholderBuilder: (context) => const CircularProgressIndicator(),
+                      semanticsLabel: 'User Image',
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-              ),
-              child: Icon(
-                _getAnimalIcon(item.mostKilledAnimal),
-                size: 14,
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
-        title: Text(
-          item.username,
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Most killed: ${item.mostKilledAnimal.capitalize}',
-              style: const TextStyle(color: Colors.white70),
-            ),
-            Text(
-              '${item.mostKilledAnimalCount} kills',
-              style: const TextStyle(color: Colors.white70, fontSize: 12),
-            ),
-          ],
-        ),
-        trailing: Padding(
-          padding: const EdgeInsets.only(right: 10.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              const Text(
-                'Score',
-                style: TextStyle(color: Colors.white, fontSize: 12,),
-              ),
-              Text(
-            item.username==userName?'$uHighScore':'${item.highestScore}',
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.greenAccent,
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+                child: Icon(
+                  _getAnimalIcon(item.mostKilledAnimal),
+                  size: 14,
+                  color: Colors.black87,
                 ),
               ),
             ],
+          ),
+          title: Text(
+            item.username,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+            ),
+          ),
+          subtitle: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Most killed: ${item.mostKilledAnimal.capitalize}',
+                style: const TextStyle(color: Colors.white70),
+              ),
+              Text(
+                '${item.mostKilledAnimalCount} kills',
+                style: const TextStyle(color: Colors.white70, fontSize: 12),
+              ),
+            ],
+          ),
+          trailing: Padding(
+            padding: const EdgeInsets.only(right: 10.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                const Text(
+                  'Score',
+                  style: TextStyle(color: Colors.white, fontSize: 12,),
+                ),
+                Text(
+              item.username==userName?'$uHighScore':'${item.highestScore}',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.yellow,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -472,7 +805,7 @@ class _MainMenu2State extends State<MainMenu2> {
   Widget _buildAnimalLeaderboardPage(Size size, ThemeData theme) {
     return Obx(() {
       if (_leaderboardController.isLoading.value) {
-        return Center(child: CircularProgressIndicator());
+        return Center(child: LoadingBubbles());
       }
 
 
@@ -501,36 +834,37 @@ class _MainMenu2State extends State<MainMenu2> {
                   // child: VideoPlayer(_controller),
                 ),),),)
               : Container(color: Colors.black),
+
+
           Stack(
             children: [
               // Live animation and title
               Positioned(
-                top: 30,
-                left: 0,
+                top: 5,
+                left: -5,
                 right: 0,
                 child: Stack(
                   children: [
                     SizedBox(width: double.infinity, height: 100),
                     Positioned(
-                      left: -18,
                       child: SizedBox(
                         width: 120,
-                        height: 120,
                         child: Lottie.asset('assets/anim/live.json', fit: BoxFit.cover),
                       ),
                     ),
                     Positioned(
-                      left: 70,
-                      top: 25,
-                      child: Text('Leaderboard Live', style: TextStyle(color: Colors.white,fontSize: 20)),
+                      left: 95,
+                      top: 45,
+                      child: Text('Leaderboard', style: TextStyle(color: Colors.white,fontSize: 18)),
                     ),
                   ],
                 ),
               ),
 
+
               // Leaderboard list
               Positioned(
-                top: 100,
+                top: 95,
                 left: 0,
                 right: 0,
                 bottom: 0,
@@ -569,162 +903,4 @@ class _MainMenu2State extends State<MainMenu2> {
   }
 
 
-// Widget _buildBruteSliceLeaderboard(Size size, ThemeData theme) {
-//   return Container(
-//     decoration: BoxDecoration(
-//       gradient: LinearGradient(
-//         begin: Alignment.topCenter,
-//         end: Alignment.bottomCenter,
-//         colors: [AppTheme.primaryColor, AppTheme.backgroundColor],
-//       ),
-//     ),
-//     child: Column(
-//       children: [
-//         const SizedBox(height: 20),
-//         AppBar(
-//           title: const Text('Brute Slice Leaderboard', style: TextStyle(color: Colors.white)),
-//           centerTitle: true,
-//           backgroundColor: Colors.transparent,
-//           elevation: 0,
-//         ),
-//         Expanded(
-//           child: leaderboardData.isEmpty
-//               ? const Center(child: CircularProgressIndicator())
-//               : ListView.builder(
-//             padding: const EdgeInsets.all(10),
-//             itemCount: leaderboardData.length,
-//             itemBuilder: (context, index) {
-//               final item = leaderboardData[index];
-//               return _buildBruteLeaderboardItem(item, index);
-//             },
-//           ),
-//         ),
-//       ],
-//     ),
-//   );
-// }
-//
-// Widget _buildBruteLeaderboardItem(Map<String, dynamic> data, int index) {
-//   final username = data['username'];
-//   final animal = data['animal'];
-//   final count = data['killCount'];
-//   final userImg = data['picture'] ?? ''; // from API
-//
-//   return Container(
-//     margin: const EdgeInsets.symmetric(vertical: 5),
-//
-//     child: ListTile(
-//       leading: Stack(
-//         alignment: Alignment.topRight,
-//         children: [
-//           CircleAvatar(
-//             radius: 28,
-//             backgroundImage: NetworkImage(userImg),
-//             backgroundColor: Colors.grey.shade300,
-//           ),
-//           Container(
-//             padding: const EdgeInsets.all(4),
-//             decoration: BoxDecoration(
-//               shape: BoxShape.circle,
-//               color: Colors.white,
-//             ),
-//             child: Icon(
-//               icons[animal] ?? Icons.help,
-//               size: 14,
-//               color: Colors.black87,
-//             ),
-//           ),
-//         ],
-//       ),
-//       title: Text(
-//         username,
-//         style: const TextStyle(
-//           color: Colors.white,
-//           fontWeight: FontWeight.bold,
-//           fontSize: 16,
-//         ),
-//       ),
-//       subtitle: Text(
-//         'Rank (based on point-(based on kill count * acccociated value of brute)#${index + 1} - $animal kills',
-//         style: const TextStyle(color: Colors.white70),
-//       ),
-//       trailing: Column(
-//         mainAxisAlignment: MainAxisAlignment.center,
-//         crossAxisAlignment: CrossAxisAlignment.end,
-//         children: [
-//           const Text(
-//             'Kills',
-//             style: TextStyle(color: Colors.white38, fontSize: 12),
-//           ),
-//           Text(
-//             '${(count / 1000).toStringAsFixed(1)}k',
-//             style: const TextStyle(
-//               fontSize: 20,
-//               fontWeight: FontWeight.bold,
-//               color: AppTheme.accentColor,
-//             ),
-//           ),
-//         ],
-//       ),
-//     ),
-//   );
-// }
-//
-// Widget _buildSettingsPage(Size size, ThemeData theme) {
-//   return Container(
-//     decoration: BoxDecoration(
-//       gradient: LinearGradient(
-//         begin: Alignment.topCenter,
-//         end: Alignment.bottomCenter,
-//         colors: [
-//           AppTheme.primaryColorDark,
-//           AppTheme.backgroundColor,
-//         ],
-//       ),
-//     ),
-//     child: Column(
-//       children: [
-//         AppBar(
-//           title: const Text('Game Settings',
-//               style: TextStyle(color: Colors.white)),
-//           centerTitle: true,
-//           backgroundColor: Colors.transparent,
-//           elevation: 0,
-//         ),
-//         Expanded(
-//           child: ListView(
-//             padding: const EdgeInsets.all(20),
-//             children: [
-//               SwitchListTile(
-//                 title: const Text('Sound Effects',
-//                     style: TextStyle(color: Colors.white)),
-//                 value: true,
-//                 onChanged: (value) {
-//                   // Placeholder for sound toggle
-//                 },
-//               ),
-//               SwitchListTile(
-//                 title: const Text('Vibration',
-//                     style: TextStyle(color: Colors.white)),
-//                 value: true,
-//                 onChanged: (value) {
-//                   // Placeholder for vibration toggle
-//                 },
-//               ),
-//               const Divider(color: Colors.white24),
-//               ListTile(
-//                 title: const Text('Reset Progress',
-//                     style: TextStyle(color: Colors.redAccent)),
-//                 leading: const Icon(Icons.restart_alt, color: Colors.redAccent),
-//                 onTap: () {
-//                   // Placeholder for reset progress
-//                 },
-//               ),
-//             ],
-//           ),
-//         ),
-//       ],
-//     ),
-//   );
-// }
 }

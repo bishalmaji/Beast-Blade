@@ -19,7 +19,7 @@ class GameController extends GetxController {
   final RxInt currentHighScore = 0.obs;
   final RxMap<String, int> animalKills = <String, int>{}.obs;
   // Add these variables
-  final RxBool highScoreBroken = false.obs;
+   RxBool highScoreBroken = false.obs;
   Timer? _highScoreTimer;
   bool _highScoreAlreadyBroken = false;
 
@@ -139,8 +139,8 @@ class GameController extends GetxController {
     _highScoreAlreadyBroken = false; // Reset the flag
     currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
 
-    print(animalKills.values.first);
-    print(animalKills.values);
+    // print(animalKills.values.first);
+    // print(animalKills.values);
 
   }
 
@@ -165,7 +165,6 @@ class GameController extends GetxController {
     if (gameState.value == GameState.gameOver) return;
 
     lives.value = (lives.value - 1).clamp(0,
-
         AppConstants.initialThreeLives
     );
 

@@ -1,4 +1,3 @@
-// Custom animated snackbar
 import 'package:flutter/material.dart';
 
 class HighScoreSnackbar extends StatefulWidget {
@@ -96,54 +95,3 @@ class _HighScoreSnackbarState extends State<HighScoreSnackbar>
     super.dispose();
   }
 }
-
-//                Row(
-//                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-//                   children: [
-//                     _buildDialogButton(
-//                       context,
-//                       label: 'Play Again',
-//                       icon: Icons.refresh,
-//                       onPressed: () {
-//                         controller.resetGame();
-//                         Navigator.pop(context);
-//                       },
-//                     ),
-//                     _buildDialogButton(
-//                       context,
-//                       label: 'Main Menu',
-//                       icon: Icons.home,
-//                       onPressed: () {
-//                         controller.resetGame();
-//                         Navigator.popUntil(context, (route) => route.isFirst);
-//                       },
-//                     ),
-//                   ],
-//                 ),
-
-
-// Widget _buildDialogButton(
-//     BuildContext context, {
-//       required String label,
-//       required IconData icon,
-//       required VoidCallback onPressed,
-//     }) {
-//   return ElevatedButton.icon(
-//     icon: Icon(icon, size: 24,color: Colors.white,),
-//     label: Text(label),
-//     style: ElevatedButton.styleFrom(
-//
-//       backgroundColor: AppTheme.accentColor,
-//       iconColor: Colors.white,
-//       foregroundColor: Colors.white,
-//       textStyle: TextStyle(color: Colors.white),
-//       padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-//       shape: RoundedRectangleBorder(
-//         borderRadius: BorderRadius.circular(20),
-//       ),
-//       elevation: 8,
-//       shadowColor: Colors.black38,
-//     ),
-//     onPressed: onPressed,
-//   );
-// }

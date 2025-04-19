@@ -3,6 +3,7 @@ import 'package:clash_duo/screens/otp_screen.dart';
 import 'package:clash_duo/screens/splash_screen.dart';
 import 'package:clash_duo/utils/animal_kill_tracker.dart';
 import 'package:clash_duo/widgets/main_menu2.dart';
+import 'package:clash_duo/work.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'core/controllers/auth_controller.dart';
@@ -39,7 +40,7 @@ class MyApp extends StatelessWidget {
       ),
       initialBinding: AuthBinding(),
       home: AppLifecycleWrapper(
-        child:SplashScreen(),
+        child:WorkScreen(),
       ),
     );
   }

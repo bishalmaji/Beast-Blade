@@ -21,6 +21,21 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   final Random _random = Random();
   late Knife2Component knife;
 
+
+  double gameTime = 0.0;
+  static const double maxBombChance = 0.5;
+  static const double baseBombChance = 0.1;
+  static const double bombChanceIncreaseRate = 0.005; // Reaches max in (0.5-0.1)/0.005 = 80 seconds
+
+  static const double baseSpread = 80.0;
+  static const double maxSpread = 120.0;
+  static const double spreadIncreaseRate = 0.5; // Reaches max in (120-80)/0.5 = 80 seconds
+
+  static const double baseSpeedFactor = 1.0;
+  static const double maxSpeedFactor = 2.0;
+  static const double speedIncreaseRate = 0.0125; // Reaches max in (2-1)/0.0125 = 80 seconds
+
+
   @override
   Future<void> onLoad() async {
     await images.loadAll([
@@ -39,9 +54,14 @@ class BruteNinjaGame extends FlameGame with PanDetector {
       onTick: _spawn,
     ));
   }
-
   void _spawn() {
-    if (_random.nextDouble() < 0.1) {
+    // Calculate current bomb chance
+    final bombChance = min(
+      baseBombChance + (gameTime * bombChanceIncreaseRate),
+      maxBombChance,
+    );
+
+    if (_random.nextDouble() < bombChance) {
       _spawnBomb();
     } else {
       _spawnAnimal();
@@ -49,24 +69,35 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   }
 
   void _spawnAnimal() {
+    // Calculate progressive difficulty values
+    final currentSpread = min(
+      baseSpread + (gameTime * spreadIncreaseRate),
+      maxSpread,
+    );
+
+    final speedFactor = min(
+      baseSpeedFactor + (gameTime * speedIncreaseRate),
+      maxSpeedFactor,
+    );
+
     final assetPath = AppConstants.animalAssets[
     _random.nextInt(AppConstants.animalAssets.length)];
 
     final fruit = Brute(
-
       position: Vector2(
         horizontalPadding + _random.nextDouble() * (size.x - 2 * horizontalPadding),
-        size.y + 50, // Start higher for larger objects
+        size.y + 50,
       ),
       velocity: Vector2(
-        (_random.nextDouble() - 0.5) * 80, // Wider spread
-        -_random.nextDouble() * 600 - 500, // Higher throw
+        (_random.nextDouble() - 0.5) * 80, // Progressive horizontal spread
+        (-_random.nextDouble() * 600 - 500) * speedFactor, // Progressive speed
       ),
       type: assetPath,
     );
     add(fruit);
     fruits.add(fruit);
   }
+
 
   void _spawnBomb() {
     final bomb = Brute(
@@ -115,7 +146,7 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     fruits.remove(fruit);
 
     addAll(_createSlices(fruit));
-    add(slice_line.SliceLine(position.clone()));
+    // add(slice_line.SliceLine(position.clone()));
     _createSliceParticles(position);
 
     gameController.increaseScore(fruit.type);
@@ -146,7 +177,6 @@ class BruteNinjaGame extends FlameGame with PanDetector {
       ),
     ));
 
-    // gameController.deductBombPenalty();
     gameController.endGame();
     gameController.playExplosionSound();
   }
@@ -214,15 +244,21 @@ class BruteNinjaGame extends FlameGame with PanDetector {
     ));
   }
 
+
   @override
   void update(double dt) {
     super.update(dt);
+    gameTime += dt;
+
     fruits.removeWhere((fruit) {
       if (fruit.position.y > size.y + 100) {
-        gameController.deductLife();
+        if (!fruit.isBomb) {
+          gameController.deductLife();
+        }
         fruit.removeFromParent();
         return true;
       }
       return false;
     });
-  }}
+  }
+}
