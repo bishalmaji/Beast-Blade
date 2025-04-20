@@ -14,7 +14,9 @@ class LeaderboardController extends GetxController {
   var highScores = <UserHighScore>[].obs;
   var animalLeaderboard = <UserAnimalPoints>[].obs;
   var isLoading = true.obs;
-  String currentUsername = 'abc'; // Add this line
+  String currentUsername = ''; // Add this line
+
+  var currentHS = 0.obs;
 
 // In LeaderboardController
   final Rx<User> currentUser = User(
@@ -71,7 +73,6 @@ class LeaderboardController extends GetxController {
     try {
       isLoading(true);
       await Future.wait([
-        // fetchHighScores(),
         fetchAnimalLeaderboard(),
       ]);
     } finally {
@@ -148,7 +149,6 @@ class LeaderboardController extends GetxController {
 
       if (response.statusCode == 200) {
         print('High score updated successfully');
-        // await fetchHighScores();
       } else {
         print('Failed to update high score: ${response.statusCode}');
       }
@@ -211,7 +211,7 @@ class LeaderboardController extends GetxController {
         final data = json.decode(response.body);
         currentUser.value = User.fromJson(data); // Store user data
         currentUsername = currentUser.value.username; // Update username
-
+         currentHS.value=currentUser.value.highestScore;
         print("User data fetched: ${currentUser.value}");
       } else {
         print('Failed to fetch user data: ${response.body}');

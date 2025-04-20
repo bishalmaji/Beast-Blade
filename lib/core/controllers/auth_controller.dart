@@ -12,9 +12,11 @@ class AuthController extends GetxController {
   final RxString userName = ''.obs;
 
   final RxString verificationEmail = ''.obs;
+  final RxBool isLoading = false.obs;
 
   Future<void> login(String email, String password) async {
     try {
+      isLoading.value = true;
       final response = await http.post(
         Uri.parse('https://brute-ninja-api.onrender.com/api/auth/login'),
         headers: {'Content-Type': 'application/json'},
@@ -31,16 +33,19 @@ class AuthController extends GetxController {
         await prefs.setString(AppConstants.authToken, authToken.value);
         await prefs.setString(AppConstants.username, userName.value);
 
-        Get.offAll(() => MainMenu2());
+        Get.offAll(() => MainMenu2(token: authToken.value,));
       } else {
         Get.snackbar('Error', 'Invalid credentials${response.body}');
       }
     } catch (e) {
       Get.snackbar('Error', 'Connection failed: $e');
+    }finally {
+      isLoading.value = false;
     }
   }
 
   Future<void> register(String username, String email, String password) async {
+    isLoading.value = true;
     try {
       final response = await http.post(
         Uri.parse('https://brute-ninja-api.onrender.com/api/auth/register'),
@@ -57,9 +62,13 @@ class AuthController extends GetxController {
     } catch (e) {
       Get.snackbar('Error', 'Connection failed: $e');
     }
+    finally {
+      isLoading.value = false;
+    }
   }
 
   Future<void> verifyOTP(String otp) async {
+    isLoading.value = true;
     try {
       final response = await http.post(
         Uri.parse('https://brute-ninja-api.onrender.com/api/auth/verify-otp'),
@@ -75,6 +84,9 @@ class AuthController extends GetxController {
       }
     } catch (e) {
       Get.snackbar('Error', 'Connection failed: $e');
+    }
+    finally {
+      isLoading.value = false;
     }
   }
 

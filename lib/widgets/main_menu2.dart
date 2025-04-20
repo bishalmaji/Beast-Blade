@@ -1,14 +1,11 @@
 import 'package:clash_duo/core/widgets/loading_bubble.dart';
 import 'package:clash_duo/game/brute_ninja_game.dart';
-import 'package:flame/game.dart';
-import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
 import '../app_theme.dart';
-import '../core/constants.dart';
 import '../core/controllers/game_controller.dart';
 import '../core/controllers/leaderboard_controller.dart';
 import '../core/controllers/music_controller.dart';
@@ -18,10 +15,15 @@ import '../core/widgets/shadow_text.dart';
 import 'package:lottie/lottie.dart';
 
 import '../game/game_screen.dart';
+import '../screens/auth_screen.dart';
 import '../utils/vibration_manager.dart';
 
 
 class MainMenu2 extends StatefulWidget {
+  final String token;
+
+  const MainMenu2({super.key, required this.token});
+
   @override
   _MainMenu2State createState() => _MainMenu2State();
 }
@@ -40,19 +42,23 @@ class _MainMenu2State extends State<MainMenu2> {
     'elephant': Icons.forest,
   };
   final LeaderboardController _leaderboardController = Get.put(LeaderboardController());
-   MusicController musicController=Get.find();
+   late MusicController musicController;
   @override
   void initState() {
     // if(!musicController.isMusicOn.value){
     //   musicController.isMusicOn.value=true;
     //   FlameAudio.bgm.play(AppConstants.bgmPath);
     // }
+    musicController= Get.put(MusicController());
     VibrationManager.init(); // Re-check vibration capabilities
 
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    if(widget.token!=''){
+      _leaderboardController.fetchUserData();
+    }
     _leaderboardController.fetchLeaderboards();
-    _leaderboardController.fetchUserData();
+
   }
 
 
@@ -523,6 +529,17 @@ class _MainMenu2State extends State<MainMenu2> {
                       top: 45,
                       child: Text('Leaderboard', style: TextStyle(color: Colors.white, fontSize: 18)),
                     ),
+                   if(widget.token=='')...[
+                     Positioned(
+                       right: 20,
+                       top:35,
+                       child:
+                       TextButton(onPressed: (){
+                         Get.to(() => AuthScreen());
+                       }, child:  Text('Login', style: TextStyle(color: Colors.white, fontSize: 18)))
+                       ,
+                     ),
+                   ]
                   ],
                 ),
               ),
@@ -538,7 +555,7 @@ class _MainMenu2State extends State<MainMenu2> {
                   itemCount: _leaderboardController.animalLeaderboard.length,
                   itemBuilder: (context, index) {
                     final item = _leaderboardController.animalLeaderboard[index];
-                    final userHighScore = _leaderboardController.currentUser.value.highestScore;
+                    final userHighScore = _leaderboardController.currentHS.value;
                     final userName = _leaderboardController.currentUser.value.username;
 
                     return _buildAnimalLeaderboardItem(item, index, userHighScore, userName);

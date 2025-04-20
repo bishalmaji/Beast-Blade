@@ -2,9 +2,7 @@ import 'package:clash_duo/core/constants.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../core/controllers/music_controller.dart';
 import '../widgets/main_menu2.dart';
-import 'auth_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   @override
@@ -22,16 +20,17 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(Duration(seconds: 2)); // Splash duration
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString(AppConstants.authToken);
-    print("token=${token}");
+    // print("token=${token}");
     // final username = prefs.getString(AppConstants.username);
 
 
     if(token!=null)
     {
-      Get.offAll(() =>  MainMenu2());
+      Get.offAll(() =>  MainMenu2( token: token,));
     }
     else{
-      Get.offAll(() => AuthScreen());
+      Get.offAll(() =>  MainMenu2( token: "",));
+
 
     }
   }

@@ -88,12 +88,13 @@ class MusicController extends GetxController with WidgetsBindingObserver {
   // Volume constants
   static const double bgmVolume = 0.6;
   static const double sfxVolume = 0.8;
+  int tryCount=1;
   @override
   Future<void> onInit() async {
     super.onInit();
     WidgetsBinding.instance.addObserver(this);
-    await _initializeAudio();
     await _loadPreferences();
+    await _initializeAudio();
   }
 
   Future<void> _initializeAudio() async {
@@ -135,15 +136,27 @@ class MusicController extends GetxController with WidgetsBindingObserver {
   }
 
   Future<void> toggleMusic() async {
-    isMusicOn.toggle();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('musicEnabled', isMusicOn.value);
+    try{
+      isMusicOn.toggle();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('musicEnabled', isMusicOn.value);
 
-    if (isMusicOn.value) {
-      await FlameAudio.bgm.resume();
-    } else {
-      await FlameAudio.bgm.pause();
+      if (isMusicOn.value) {
+        await FlameAudio.bgm.resume();
+      } else {
+        await FlameAudio.bgm.pause();
+      }
+    }catch(e){
+      if(tryCount>=2){
+
+      }else{
+        await _loadPreferences();
+        await _initializeAudio();
+        tryCount=tryCount+1;
+      }
+
     }
+
   }
 
   Future<void> toggleSound() async {
@@ -214,6 +227,7 @@ class MusicController extends GetxController with WidgetsBindingObserver {
   @override
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
+    stopAllSfxAndResumeBgm();
     FlameAudio.bgm.dispose();
     FlameAudio.audioCache.clearAll();
     super.onClose();

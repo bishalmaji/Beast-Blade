@@ -106,38 +106,37 @@ class GameController extends GetxController {
 
         await HighScoreManager.saveHighScore(score.value, currentMode.value);
         currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
+        LeaderboardController leaderboardController = Get.find<LeaderboardController>();
+        String token=await leaderboardController.getToken();
 
+        if(token!=''){
+          try {
+            await leaderboardController.updateAnimalPoints(animalKills.value);
+            await leaderboardController.fetchUserData();
+            // Extract remote high score
+            int remoteHighScore = leaderboardController.currentUser.value.highestScore;
+            int localHighScore = currentHighScore.value;
+            // Update remote if local is higher
+            if (localHighScore > remoteHighScore) {
+              final musicController = Get.find<MusicController>();
+              musicController.playSfx(AppConstants.victory);
 
-
-        try {
-          LeaderboardController leaderboardController = Get.find<LeaderboardController>();
-          await leaderboardController.updateAnimalPoints(animalKills.value);
-
-
-          await leaderboardController.fetchUserData();
-
-          // Extract remote high score
-          int remoteHighScore = leaderboardController.currentUser.value.highestScore;
-          int localHighScore = currentHighScore.value;
-
-          // Update remote if local is higher
-          if (localHighScore > remoteHighScore) {
-            // final musicController = Get.find<MusicController>();
-            // musicController.playSfx(AppConstants.victory);
-
-            await leaderboardController.updateHighScore(
-              localHighScore,
-            ).then((onValue){
-              leaderboardController.fetchUserData();
-            });
-          }else{
-
-
+              await leaderboardController.updateHighScore(
+                localHighScore,
+              ).then((onValue){
+                leaderboardController.fetchUserData();
+              });
+            }else{
+            }
+          } catch (e) {
+            print('Error updating remote high score: $e');
+            Get.snackbar('Error', 'Something went wrong!');
           }
-        } catch (e) {
-          print('Error updating remote high score: $e');
-          Get.snackbar('Error', 'Something went wrong!');
+        }else{
+          Get.snackbar('Info', 'Login to update points');
+
         }
+
 
       }
     });
