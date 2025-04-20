@@ -14,6 +14,8 @@ class LeaderboardController extends GetxController {
   var highScores = <UserHighScore>[].obs;
   var animalLeaderboard = <UserAnimalPoints>[].obs;
   var isLoading = true.obs;
+  String currentUsername = 'abc'; // Add this line
+
 // In LeaderboardController
   final Rx<User> currentUser = User(
     username: '',
@@ -30,21 +32,34 @@ class LeaderboardController extends GetxController {
     fetchLeaderboards();
   }
 
+  @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+  }
   void _setupSocketListeners() {
     socket.on('connect', (_) {
       print('Socket connected');
     });
 
-    socket.on('highScoreUpdate', (data) {
-      highScores.value = List<Map<String, dynamic>>.from(data)
-          .map((item) => UserHighScore.fromJson(item))
-          .toList();
-    });
+    // socket.on('highScoreUpdate', (data) {
+    //   highScores.value = List<Map<String, dynamic>>.from(data)
+    //       .map((item) => UserHighScore.fromJson(item))
+    //       .toList();
+    // });
+
+    // socket.on('animalPointsUpdate', (data) {
+    //   animalLeaderboard.value = List<Map<String, dynamic>>.from(data)
+    //       .map((item) => UserAnimalPoints.fromJson(item))
+    //       .toList();
+    // });
 
     socket.on('animalPointsUpdate', (data) {
-      animalLeaderboard.value = List<Map<String, dynamic>>.from(data)
+      final rawList = List<Map<String, dynamic>>.from(data)
           .map((item) => UserAnimalPoints.fromJson(item))
           .toList();
+      final orderedList = _reorderLeaderboard(rawList); // Reorder here
+      animalLeaderboard.value = orderedList;
     });
 
     socket.on('disconnect', (_) {
@@ -104,12 +119,7 @@ class LeaderboardController extends GetxController {
         final List<dynamic> data = json.decode(response.body);
         final rawList = data.map((item) => UserAnimalPoints.fromJson(item)).toList();
 
-        // Get current username
-        final currentUsername = await getUname();
-
-        // Reorder list with current user at top
-        final orderedList = _reorderLeaderboard(rawList, currentUsername);
-
+        final orderedList = _reorderLeaderboard(rawList); // Reorder here
         animalLeaderboard.value = orderedList;
       }
     } catch (e) {
@@ -117,21 +127,13 @@ class LeaderboardController extends GetxController {
     }
   }
 
-  List<UserAnimalPoints> _reorderLeaderboard(
-      List<UserAnimalPoints> list,
-      String currentUsername
-      ) {
-    // Find current user's index
+  List<UserAnimalPoints> _reorderLeaderboard(List<UserAnimalPoints> list) {
     final userIndex = list.indexWhere((user) => user.username == currentUsername);
-
-    if (userIndex == -1) return list; // User not in top 50
-
-    // Remove current user from current position
+    if (userIndex == -1) return list;
     final currentUser = list.removeAt(userIndex);
-
-    // Insert at beginning
     return [currentUser, ...list];
   }
+
   Future<void> updateHighScore( int score) async {
     try {
       String token=await getToken();
@@ -208,6 +210,8 @@ class LeaderboardController extends GetxController {
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         currentUser.value = User.fromJson(data); // Store user data
+        currentUsername = currentUser.value.username; // Update username
+
         print("User data fetched: ${currentUser.value}");
       } else {
         print('Failed to fetch user data: ${response.body}');
@@ -216,6 +220,7 @@ class LeaderboardController extends GetxController {
       print('Error fetching user data: $e');
     }
   }
+
   @override
   void onClose() {
     socket.disconnect();
