@@ -124,7 +124,7 @@ class GameController extends GetxController {
             }else{
             }
           } catch (e) {
-            print('Error updating remote high score: $e');
+            // print('Error updating remote high score: $e');
             Get.snackbar('Error', 'Something went wrong!');
           }
         }else{

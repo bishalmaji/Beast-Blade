@@ -180,7 +180,7 @@ class MusicController extends GetxController with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('vibrationEnabled', isVibrateOn.value);
   }
-  Future<void> togglePerformance() async {\
+  Future<void> togglePerformance() async {
 
     isPerformanceOn.toggle();
     final prefs = await SharedPreferences.getInstance();

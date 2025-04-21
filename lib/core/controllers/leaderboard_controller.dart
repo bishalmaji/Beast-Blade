@@ -123,13 +123,13 @@ class LeaderboardController extends GetxController {
         final orderedList = _reorderLeaderboard(rawList,false); // Reorder here
 
         animalLeaderboard.value = await orderedList;
-        print("after reorder--$orderedList");
-
-        print("after reorder${animalLeaderboard.value.first.username }");
+        // print("after reorder--$orderedList");
+        //
+        // print("after reorder${animalLeaderboard.value.first.username }");
 
       }
     } catch (e) {
-      print('Error fetching animal leaderboard: $e');
+      // print('Error fetching animal leaderboard: $e');
     }
   }
 
@@ -139,7 +139,7 @@ class LeaderboardController extends GetxController {
 
     final userIndex = list.indexWhere((user) => user.username == uname);
     if (userIndex == -1){
-      print("no user fount match$uname");
+      // print("no user fount match$uname");
       return list;
     }
     final currentUser = list.removeAt(userIndex);
@@ -173,12 +173,12 @@ class LeaderboardController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        print('High score updated successfully');
+        // print('High score updated successfully');
       } else {
-        print('Failed to update high score: ${response.statusCode}');
+        // print('Failed to update high score: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error updating high score: $e');
+      // print('Error updating high score: $e');
     }
   }
 
@@ -206,13 +206,13 @@ class LeaderboardController extends GetxController {
       );
 
       if (response.statusCode == 200) {
-        print('Animal points updated successfully');
+        // print('Animal points updated successfully');
         // await fetchAnimalLeaderboard();
       } else {
-        print('Failed to update animal points: ${response.statusCode}');
+        // print('Failed to update animal points: ${response.statusCode}');
       }
     } catch (e) {
-      print('Error updating animal points: $e');
+      // print('Error updating animal points: $e');
     }
   }
 
@@ -240,12 +240,12 @@ class LeaderboardController extends GetxController {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString(AppConstants.username,  currentUser.value.username);
 
-        print("User data fetched--------: ${currentUser.value}");
+        // print("User data fetched--------: ${currentUser.value}");
       } else {
-        print('Failed to fetch user data:');
+        // print('Failed to fetch user data:');
       }
     } catch (e) {
-      print('Error fetching user data');
+      // print('Error fetching user data');
     }
   }
 

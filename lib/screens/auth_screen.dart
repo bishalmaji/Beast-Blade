@@ -34,7 +34,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     authController.isLoading.value = true;
     try {
       if (_isLogin) {
-        print("pass${_emailController.text.trim()},${_passwordController.text.trim()}");
+        // print("pass${_emailController.text.trim()},${_passwordController.text.trim()}");
         await authController.login(
           _emailController.text.trim(),
           _passwordController.text.trim(),

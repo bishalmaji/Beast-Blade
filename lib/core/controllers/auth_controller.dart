@@ -1,13 +1,18 @@
 import 'package:clash_duo/core/constants.dart';
+import 'package:clash_duo/core/controllers/music_controller.dart';
 import 'package:clash_duo/screens/auth_screen.dart';
 import 'package:clash_duo/screens/otp_screen.dart';
+import 'package:clash_duo/screens/splash_screen.dart';
 import 'package:clash_duo/utils/high_score_manager.dart';
 import 'package:clash_duo/widgets/main_menu2.dart';
+import 'package:flame_audio/flame_audio.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/user_model.dart';
+import 'game_controller.dart';
 import 'leaderboard_controller.dart';
 
 class AuthController extends GetxController {
@@ -123,7 +128,7 @@ class AuthController extends GetxController {
         }),
       );
 
-      print("reddddssppp-${response.body}");
+      // print("reddddssppp-${response.body}");
 
       if (response.statusCode == 200) {
         return true;
@@ -131,7 +136,7 @@ class AuthController extends GetxController {
         throw Exception(response.body);
       }
     } catch (e) {
-      print("error=$e");
+      // print("error=$e");
       rethrow;
     } finally {
       isLoading.value = false;
@@ -210,11 +215,11 @@ class AuthController extends GetxController {
 
       }else{
         isLoading.value = false;
-        print(response.body);
+        // print(response.body);
         return false;
       }
     } catch (e) {
-      print("update error==$e");
+      // print("update error==$e");
       isLoading.value = false;
       return false;
     }
@@ -244,11 +249,49 @@ class AuthController extends GetxController {
     }
   }
   Future<void> logout() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(AppConstants.authToken);
-    await prefs.remove(AppConstants.username);
-    authToken.value = '';
-    userName.value='';
-    Get.offAll(() => AuthScreen());
+    try {
+      // Stop all music first
+      final musicController = Get.find<MusicController>();
+      musicController.onClose();
+      // await FlameAudio.bgm.stop();
+      // await musicController.stopAllSfxAndResumeBgm();
+
+
+      // Clear shared preferences
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(AppConstants.authToken);
+      await prefs.remove(AppConstants.username);
+
+      // Reset and dispose controllers
+      if (Get.isRegistered<LeaderboardController>()) {
+        final leaderboardController = Get.find<LeaderboardController>();
+        leaderboardController.currentUser.value = User(username: '', email: '');
+        leaderboardController.socket.disconnect();
+        Get.delete<LeaderboardController>(force: true);
+      }
+
+      if (Get.isRegistered<GameController>()) {
+        Get.delete<GameController>(force: true);
+      }
+
+      // Reset auth state
+      authToken.value = '';
+      userName.value = '';
+
+      // Clear all routes and go to auth screen
+      Get.offAll(() => MainMenu2(token: ''));
+
+      // Optional: Clear all GetX controllers (use with caution)
+      Get.reset();
+
+    } catch (e) {
+      // Clear shared preferences
+      // final prefs = await SharedPreferences.getInstance();
+      // await prefs.remove(AppConstants.authToken);
+      // await prefs.remove(AppConstants.username);
+      // Get.offAll(() => MainMenu2(token: ''));
+
+      // Get.offAll(() => AuthScreen(), predicate: (route) => false);
+    }
   }
 }

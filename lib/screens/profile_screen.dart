@@ -100,6 +100,8 @@ class _ProfilePageState extends State<ProfilePage> {
                 const SizedBox(height: 30),
                 _buildChangePasswordButton(),
                 const SizedBox(height: 20),
+                _buildLogoutButton(),
+                const SizedBox(height: 40),
 
 
 
@@ -427,6 +429,144 @@ class _ProfilePageState extends State<ProfilePage> {
     //   );
     // });
   }
+  Widget _buildLogoutButton() {
+    return AnimatedContainer(
+      duration: Duration(milliseconds: 300),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        gradient: LinearGradient(
+          colors: [
+            Colors.red,
+            Colors.redAccent,
+          ],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: ElevatedButton(
+        onPressed: () async {
+
+          bool? shouldProceed = await showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) {
+              return AlertDialog(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
+                title: const Text(
+                  "Logout",
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                content: const Text(
+                  "Are you sure you want to logout?",
+                  style: TextStyle(fontSize: 16),
+                ),
+                actions: <Widget>[
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(false),
+                    child: const Text(
+                      "Cancel",
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(true),
+                    child: const Text(
+                      "Logout",
+                      style: TextStyle(color: Colors.blue),
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+
+          if (shouldProceed != true) {
+            print("shouldProceed");
+            return; // User canceled the operation
+          }
+          print("yysss");
+          authController.logout();
+          // Get.offAll(() => MainMenu2(token: '',));
+        },
+        style: ElevatedButton.styleFrom(
+          minimumSize: Size(MediaQuery.of(context).size.width*0.84, 50),
+          backgroundColor: Colors.transparent,
+          shadowColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+        ),
+        child:
+        // authController.isLoading.value
+        //     ? CircularProgressIndicator(color: Colors.black) :
+        Text(
+          'Logout',
+          style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
+              color: Colors.black87
+          ),
+        ),
+      ),
+    );
+    // return Obx(() {
+    //   return AnimatedContainer(
+    //     duration: Duration(milliseconds: 300),
+    //     decoration: BoxDecoration(
+    //       borderRadius: BorderRadius.circular(15),
+    //       gradient: LinearGradient(
+    //         colors: [
+    //           Colors.green,
+    //           Colors.greenAccent,
+    //         ],
+    //       ),
+    //       boxShadow: [
+    //         BoxShadow(
+    //           color: Colors.black26,
+    //           blurRadius: 10,
+    //           offset: const Offset(0, 4),
+    //         ),
+    //       ],
+    //     ),
+    //     child: ElevatedButton(
+    //       onPressed: (){
+    //
+    //       },
+    //       style: ElevatedButton.styleFrom(
+    //         minimumSize: Size(MediaQuery.of(context).size.width * 0.7, 50),
+    //         backgroundColor: Colors.transparent,
+    //         shadowColor: Colors.transparent,
+    //         shape: RoundedRectangleBorder(
+    //           borderRadius: BorderRadius.circular(15),
+    //         ),
+    //       ),
+    //       child:
+    //       // authController.isLoading.value
+    //       //     ? CircularProgressIndicator(color: Colors.black) :
+    //       Text(
+    //         'Change Password',
+    //         style: TextStyle(
+    //             fontSize: 18,
+    //             fontWeight: FontWeight.w600,
+    //             letterSpacing: 1.1,
+    //             color: Colors.black87
+    //         ),
+    //       ),
+    //     ),
+    //   );
+    // });
+  }
+
+
+
+
 
   Widget _buildEmailSection() {
     return Padding(

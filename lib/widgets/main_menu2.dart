@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../app_theme.dart';
+import '../core/constants.dart';
 import '../core/controllers/game_controller.dart';
 import '../core/controllers/leaderboard_controller.dart';
 import '../core/controllers/music_controller.dart';
@@ -117,13 +119,13 @@ class _MainMenu2State extends State<MainMenu2> {
                 children: [
                   const Spacer(flex: 2),
                   _buildAnimatedTitle(theme),
-                  const Spacer(flex: 3),
-                  _buildCircularPlayButton(),
                   const Spacer(flex: 2),
+                  _buildCircularPlayButton(),
+                  const Spacer(flex: 1),
                   _buildGameModeButtons(theme),
                   const Spacer(flex: 1),
                   _buildNavigationIndicator(),
-                  const SizedBox(height: 10),
+                  const Spacer(flex: 1),
                 ],
               ),
             ),
@@ -189,11 +191,42 @@ class _MainMenu2State extends State<MainMenu2> {
           label: 'Settings',
           onTap: () => _showModalBottomSheet(context),
         ),
+        if(widget.token=='')...[
+          _buildAdditionalButton(
+            icon: Icons.login,
+            label: 'Login',
+            onTap: () async {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => AuthScreen(),),
+              );
+            },
+          ),
+        ]
+        else...[
+          _buildAdditionalButton(
+            icon: Icons.account_circle_rounded,
+            label: 'Profile',
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => ProfilePage(user: User(username:_leaderboardController.currentUser.value.username,
+                    highestScore: _leaderboardController.currentUser.value.highestScore,
+                    userImage: _leaderboardController.currentUser.value.userImage,
+                    animalPoints:_leaderboardController.currentUser.value.animalPoints,
+                    email: _leaderboardController.currentUser.value.email),
+                )),
+              );
+            },
+          ),
+        ],
+
         _buildAdditionalButton(
           icon: Icons.info,
           label: 'How to Play',
           onTap: () => _showInstructionsSheet(context),
         ),
+
       ],
     );
   }
