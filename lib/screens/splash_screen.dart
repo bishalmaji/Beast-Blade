@@ -1,5 +1,7 @@
+import 'package:clash_duo/app_theme.dart';
 import 'package:clash_duo/core/constants.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/main_menu2.dart';
@@ -14,6 +16,8 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
     _checkLoginStatus();
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+
   }
 
   Future<void> _checkLoginStatus() async {
@@ -34,29 +38,38 @@ class _SplashScreenState extends State<SplashScreen> {
 
     }
   }
-
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Scaffold(
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            FlutterLogo(size: 100),
-            SizedBox(height: 20),
-            Text(
-              'Brute Ninja',
-              style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Colors.deepOrange,
+      backgroundColor: AppTheme.logoBgColor,
+      body: Stack(
+        children: [
+          Align(
+            alignment: Alignment.center,
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 200),
+              child: Hero(
+                tag: 'logo',
+                child: Image.asset(
+                  'assets/images/logo.png',
+                  height: 300,
+                  filterQuality: FilterQuality.high,
+                ),
               ),
             ),
-            SizedBox(height: 20),
-            CircularProgressIndicator(),
-          ],
-        ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 300),
+              child: CircularProgressIndicator(color: Colors.white,),
+            ),
+          ),
+        ],
       ),
     );
   }
+
 }

@@ -82,6 +82,8 @@ class MusicController extends GetxController with WidgetsBindingObserver {
   final RxBool isMusicOn = true.obs;
   final  RxBool isSoundOn = true.obs;
   final RxBool isVibrateOn = true.obs;
+  final RxBool isPerformanceOn = true.obs;
+
 
   final List<AudioPool> _activeSfxPlayers = [];
   final Map<String, AudioPool> _sfxPools = {};
@@ -122,7 +124,6 @@ class MusicController extends GetxController with WidgetsBindingObserver {
     // Start BGM if enabled
     if (isMusicOn.value) {
       await FlameAudio.bgm.play(AppConstants.bgmPath, volume: bgmVolume);
-
       // await FlameAudio.bgm.play(AppConstants.bgmPath);
     }
   }
@@ -132,6 +133,8 @@ class MusicController extends GetxController with WidgetsBindingObserver {
     isMusicOn.value = prefs.getBool('musicEnabled') ?? true;
     isSoundOn.value = prefs.getBool('soundEnabled') ?? true;
     isVibrateOn.value = prefs.getBool('vibrationEnabled') ?? true;
+    isPerformanceOn.value = prefs.getBool('performanceEnabled') ?? true;
+
 
   }
 
@@ -143,6 +146,8 @@ class MusicController extends GetxController with WidgetsBindingObserver {
 
       if (isMusicOn.value) {
         await FlameAudio.bgm.resume();
+        await FlameAudio.bgm.play(AppConstants.bgmPath,volume: bgmVolume);
+
       } else {
         await FlameAudio.bgm.pause();
       }
@@ -175,18 +180,23 @@ class MusicController extends GetxController with WidgetsBindingObserver {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('vibrationEnabled', isVibrateOn.value);
   }
+  Future<void> togglePerformance() async {\
+
+    isPerformanceOn.toggle();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('performanceEnabled', isPerformanceOn.value);
+  }
 
   Future<void> playSfx(String path) async {
-
-    if(!isSoundOn.value) return;
-    if (!isMusicOn.value) return;
-
+    final prefs = await SharedPreferences.getInstance();
+    bool stat= prefs.getBool("soundEnabled")??isSoundOn.value;
+    if(stat){
     final pool = _sfxPools[path];
     if (pool != null) {
       final player = await pool.start(volume: sfxVolume);
       _activeSfxPlayers.add(pool);
-      // player.onComplete(() => _activeSfxPlayers.remove(player));
     }
+  }
   }
 
   Future<void> playExplosion() async {
@@ -227,7 +237,7 @@ class MusicController extends GetxController with WidgetsBindingObserver {
   @override
   void onClose() {
     WidgetsBinding.instance.removeObserver(this);
-    stopAllSfxAndResumeBgm();
+    // stopAllSfxAndResumeBgm();
     FlameAudio.bgm.dispose();
     FlameAudio.audioCache.clearAll();
     super.onClose();

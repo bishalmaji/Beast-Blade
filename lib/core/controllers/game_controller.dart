@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/high_score_manager.dart';
 import '../../utils/vibration_manager.dart';
 import '../constants.dart';
@@ -21,7 +22,6 @@ class GameController extends GetxController {
   final RxMap<String, int> animalKills = <String, int>{}.obs;
   final RxBool highScoreBroken = false.obs;
   Timer? _highScoreTimer;
-  bool _highScoreAlreadyBroken = false;
 
   @override
   void onClose() {
@@ -32,6 +32,7 @@ class GameController extends GetxController {
   Future<void> startGame(GameType type) async {
     currentMode.value = AppConstants.bruteNinjaHighScore;
     currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
+    // print("current hs=${currentHighScore.value}");
     resetGame();
 
   }
@@ -95,18 +96,11 @@ class GameController extends GetxController {
     Future.delayed(Duration(milliseconds: 400)).then((onValue) async {
       if (gameState.value != GameState.gameOver) {
         togglePause();
-
-
-        // if(typ==1){
-        //   musicController.playSfx(AppConstants.gameEndLive);
-        // }else{
-        //   musicController.playSfx(AppConstants.gameEndBomb);
-        // }
         gameState.value = GameState.gameOver;
 
-        await HighScoreManager.saveHighScore(score.value, currentMode.value);
-        currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
-        LeaderboardController leaderboardController = Get.find<LeaderboardController>();
+        // await HighScoreManager.saveHighScore(score.value, currentMode.value);
+        // currentHighScore.value = score.value;
+        LeaderboardController leaderboardController = Get.put(LeaderboardController());
         String token=await leaderboardController.getToken();
 
         if(token!=''){
@@ -118,13 +112,14 @@ class GameController extends GetxController {
             int localHighScore = currentHighScore.value;
             // Update remote if local is higher
             if (localHighScore > remoteHighScore) {
-              final musicController = Get.find<MusicController>();
-              musicController.playSfx(AppConstants.victory);
-
+              // final musicController = Get.find<MusicController>();
+              // musicController.playSfx(AppConstants.victory);
               await leaderboardController.updateHighScore(
                 localHighScore,
-              ).then((onValue){
-                leaderboardController.fetchUserData();
+              ).then((onValue) async {
+                await HighScoreManager.saveHighScore(localHighScore, currentMode.value);
+                await leaderboardController.fetchUserData();
+
               });
             }else{
             }
@@ -133,8 +128,12 @@ class GameController extends GetxController {
             Get.snackbar('Error', 'Something went wrong!');
           }
         }else{
+          int currentLocalHighScore = currentHighScore.value;
+          int lastLocalHighScore =await HighScoreManager.getHighScore(AppConstants.bruteNinjaHighScore);
+          if(currentLocalHighScore>lastLocalHighScore){
+            await HighScoreManager.saveHighScore(currentLocalHighScore, currentMode.value);
+          }
           Get.snackbar('Info', 'Login to update points');
-
         }
 
 
@@ -148,8 +147,7 @@ class GameController extends GetxController {
     _autoPaused = false;
     highScoreBroken.value = false;
     _highScoreTimer?.cancel();
-    _highScoreAlreadyBroken = false;
-    currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
+    // currentHighScore.value = await HighScoreManager.getHighScore(currentMode.value);
 
 
   }
@@ -159,10 +157,9 @@ class GameController extends GetxController {
     score.value += points;
     animalKills[animalType] = (animalKills[animalType] ?? 0) + 1;
 
-    if (!_highScoreAlreadyBroken && score.value > currentHighScore.value) {
+    if (score.value > currentHighScore.value) {
       final musicController = Get.find<MusicController>();
       await musicController.playSfx(AppConstants.highScoreSound);
-      _highScoreAlreadyBroken = true;
       highScoreBroken.value = true;
       _highScoreTimer?.cancel();
       _highScoreTimer = Timer(Duration(seconds: 2), () => highScoreBroken.value = false);
@@ -171,9 +168,14 @@ class GameController extends GetxController {
       // audioPlayer.play(AssetSource(AppConstants.highScoreSound));
     }
   }
-  void deductLife() {
+  Future<void> deductLife() async {
     if (gameState.value == GameState.gameOver) return;
-    VibrationManager.playerHit();
+
+    final prefs = await SharedPreferences.getInstance();
+    bool stat = prefs.getBool('vibrationEnabled') ?? true;
+    if(stat){
+      VibrationManager.playerHit();
+    }
 
     lives.value = (lives.value - 1).clamp(0,
         AppConstants.initialThreeLives
@@ -198,8 +200,7 @@ class GameController extends GetxController {
     // Anywhere in your app
     final musicController = Get.find<MusicController>();
     // await musicController.playSfx(AppConstants.explosionSound);
-    musicController.playSfx(AppConstants.explosionSound);
-
+    musicController.playExplosion();
   }
 
 

@@ -1,113 +1,9 @@
-//
-// import 'package:clash_duo/core/controllers/auth_controller.dart';
-// import 'package:flutter/material.dart';
-// import 'package:get/get.dart';
-//
-// class AuthScreen extends StatefulWidget {
-//   @override
-//   _AuthScreenState createState() => _AuthScreenState();
-// }
-//
-// class _AuthScreenState extends State<AuthScreen> {
-//   final _formKey = GlobalKey<FormState>();
-//   late final AuthController authController;
-//   bool _isLogin = true;
-//   String _email = '';
-//   String _password = '';
-//   String _username = '';
-//
-//   @override
-//   void initState() {
-//     authController = Get.put(AuthController());
-//     super.initState();
-//   }
-//
-//   Future<void> _submit() async {
-//     if (!_formKey.currentState!.validate()) return;
-//     _formKey.currentState!.save();
-//
-//     if (_isLogin) {
-//       await authController.login(_email, _password);
-//     } else {
-//       await authController.register(_username, _email, _password);
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return PopScope(
-//       canPop: _isLogin,
-//       child: Scaffold(
-//         appBar: AppBar(
-//           title: Text(_isLogin ? 'Login' : 'Register'),
-//           leading: IconButton(
-//             icon: Icon(Icons.arrow_back),
-//             onPressed: () {
-//               if (!_isLogin) {
-//                 setState(() => _isLogin = true);
-//               } else {
-//                 Get.back();
-//               }
-//             },
-//           ),
-//         ),
-//         body: Padding(
-//           padding: const EdgeInsets.all(20.0),
-//           child: Form(
-//             key: _formKey,
-//             child: SingleChildScrollView(
-//                 child: Column(
-//                     children: [
-//                     if (!_isLogin)
-//                 TextFormField(
-//             decoration: InputDecoration(labelText: 'Username'),
-//             validator: (value) =>
-//             value!.isEmpty ? 'Required' : null,
-//             onSaved: (value) => _username = value!,
-//           ),
-//           TextFormField(
-//             decoration: InputDecoration(labelText: 'Email'),
-//             keyboardType: TextInputType.emailAddress,
-//             validator: (value) =>
-//             !value!.contains('@') ? 'Invalid email' : null,
-//             onSaved: (value) => _email = value!,
-//           ),
-//           TextFormField(
-//             decoration: InputDecoration(labelText: 'Password'),
-//             obscureText: true,
-//             validator: (value) =>
-//             value!.length < 6 ? 'Too short' : null,
-//             onSaved: (value) => _password = value!,
-//           ),
-//           SizedBox(height: 20),
-//           ElevatedButton(
-//             onPressed: _submit,
-//             child: Text(_isLogin ? 'Login' : 'Register'),
-//             style: ElevatedButton.styleFrom(
-//               minimumSize: Size(double.infinity, 50),
-//             ),),
-//             TextButton(
-//               onPressed: () => setState(() => _isLogin = !_isLogin),
-//               child: Text(_isLogin
-//                   ? 'Create new account'
-//                   : 'Already have an account?'),
-//             ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     ),
-//     ),
-//     );
-//   }
-// }
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:clash_duo/core/controllers/auth_controller.dart';
 import 'package:animated_background/animated_background.dart';
-
-import '../core/controllers/music_controller.dart';
+import 'package:lottie/lottie.dart';
 import '../core/widgets/glass_container.dart';
 
 class AuthScreen extends StatefulWidget {
@@ -138,6 +34,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     authController.isLoading.value = true;
     try {
       if (_isLogin) {
+        print("pass${_emailController.text.trim()},${_passwordController.text.trim()}");
         await authController.login(
           _emailController.text.trim(),
           _passwordController.text.trim(),
@@ -153,90 +50,124 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
       authController.isLoading.value = false;
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_isLogin ? 'Login' : 'Register',
-            style: TextStyle(color: Colors.white70)),
-        backgroundColor: Colors.black.withOpacity(0.3),
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Colors.white70),
-          onPressed: () => _isLogin ? Get.back() : setState(() => _isLogin = true),
-        ),
-      ),
-      body: AnimatedBackground(
-        behaviour: RandomParticleBehaviour(
-          options: const ParticleOptions(
-            baseColor: Colors.deepPurple,
-            spawnOpacity: 0.0,
-            opacityChangeRate: 0.25,
-            minOpacity: 0.1,
-            maxOpacity: 0.3,
-            particleCount: 25,
-            spawnMaxRadius: 15.0,
-            spawnMaxSpeed: 100.0,
-            spawnMinSpeed: 30,
-            spawnMinRadius: 7.0,
+      backgroundColor: Colors.deepPurple.shade800,
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Colors.deepPurple.shade600,
+              Colors.deepPurple.shade900,
+            ],
           ),
         ),
-        vsync: this,
-        child: Center(
-          child: SingleChildScrollView(
-            child: GlassmorphicContainer(
-              width: MediaQuery.of(context).size.width * 0.9,
-              height: _isLogin ? 500 : 600,
-              borderRadius: 20,
-              blur: 20,
-              border: 2,
-              linearGradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Colors.black.withOpacity(0.4),
-                  Colors.black.withOpacity(0.2),
-                ],
-              ),
-              borderGradient: LinearGradient(
-                colors: [
-                  Colors.white24,
-                  Colors.white24,
-                ],
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(24.0),
-                child: Form(
-                  key: _formKey,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 500),
-                    transitionBuilder: (Widget child, Animation<double> animation) {
-                      return SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(1.0, 0.0),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      );
-                    },
-                    child: _isLogin ? _buildLoginForm() : _buildRegisterForm(),
+        child: AnimatedBackground(
+          behaviour: RacingLinesBehaviour(
+            direction: LineDirection.Ttb,
+            numLines: 25,
+          ),
+
+          vsync: this,
+          child: Column(
+            children: [
+              _buildCustomAppBar(),
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    child: GlassmorphicContainer(
+                      width: MediaQuery.of(context).size.width * 0.9,
+                      height: _isLogin ? 500 : 600,
+                      borderRadius: 20,
+                      blur: 10,
+                      border: 2,
+                      linearGradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.blue.withOpacity(0.4),
+                          Colors.green.withOpacity(0.2),
+                        ],
+                      ),
+                      borderGradient: LinearGradient(
+                        colors: [
+                          Colors.blue,
+                          Colors.green,
+                        ],
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(24.0),
+                        child: Form(
+                          key: _formKey,
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 500),
+                            transitionBuilder: (Widget child, Animation<double> animation) {
+                              return SlideTransition(
+                                position: Tween<Offset>(
+                                  begin: const Offset(1.0, 0.0),
+                                  end: Offset.zero,
+                                ).animate(animation),
+                                child: child,
+                              );
+                            },
+                            child: _isLogin ? _buildLoginForm() : _buildRegisterForm(),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ),
       ),
     );
   }
 
+  Widget _buildCustomAppBar() {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+      child: Row(
+        children: [
+          IconButton(
+            icon: Icon(Icons.arrow_back_ios_new_rounded,
+                color: Colors.white70, size: 24),
+            onPressed: () {
+              if (_isLogin) Get.back();
+              else setState(() => _isLogin = true);
+            },
+          ),
+          AnimatedSwitcher(
+            duration: Duration(milliseconds: 300),
+            child: Text(
+              _isLogin ? 'Welcome Back!' : 'Create Account',
+              key: ValueKey(_isLogin),
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 24,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.8,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
   Widget _buildLoginForm() {
     return Column(
       key: const ValueKey('login'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildLogo(),
+        _buildAnimatedLogo(),
         const SizedBox(height: 30),
         _buildEmailField(),
         const SizedBox(height: 20),
@@ -254,11 +185,11 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
       key: const ValueKey('register'),
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildLogo(),
-        const SizedBox(height: 20),
-        _buildUsernameField(),
+        _buildAnimatedLogo(),
         const SizedBox(height: 20),
         _buildEmailField(),
+        const SizedBox(height: 20),
+        _buildUsernameField(),
         const SizedBox(height: 20),
         _buildPasswordField(),
         const SizedBox(height: 30),
@@ -269,13 +200,30 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _buildLogo() {
-    return Hero(
-      tag: 'logo',
-      child: Image.asset(
-        'assets/images/game_logo.png',
-        height: 80,
-        filterQuality: FilterQuality.high,
+  Widget _buildAnimatedLogo() {
+    return MouseRegion(
+      onEnter: (_) => setState(() {}),
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 300),
+        width: 120,
+        height: 120,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.white.withOpacity(0.1),
+              blurRadius: 15,
+              spreadRadius: 2,
+            )
+          ],
+        ),
+        child: Lottie.asset(
+          'assets/anim/cat.json',
+          animate: true,
+          repeat: true,
+          reverse: true,
+          frameRate: FrameRate(60),
+        ),
       ),
     );
   }
@@ -319,8 +267,8 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           borderRadius: BorderRadius.circular(15),
           gradient: LinearGradient(
             colors: [
-              Colors.blueAccent,
-              Colors.purpleAccent,
+              Colors.green,
+              Colors.greenAccent,
             ],
           ),
           boxShadow: [
@@ -342,13 +290,14 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             ),
           ),
           child: authController.isLoading.value
-              ? CircularProgressIndicator(color: Colors.white)
+              ? CircularProgressIndicator(color: Colors.black)
               : Text(
             _isLogin ? 'Login' : 'Register',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
               letterSpacing: 1.1,
+              color: Colors.black87
             ),
           ),
         ),
@@ -369,6 +318,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           _isLogin ? 'Create New Account' : 'Already Have an Account?',
           key: ValueKey(_isLogin),
           style: TextStyle(
+            decorationColor: Colors.white70,
             decoration: TextDecoration.underline,
             fontSize: 14,
           ),

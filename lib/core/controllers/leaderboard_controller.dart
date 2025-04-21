@@ -1,4 +1,5 @@
 import 'package:clash_duo/core/constants.dart';
+import 'package:clash_duo/utils/high_score_manager.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +16,6 @@ class LeaderboardController extends GetxController {
   var animalLeaderboard = <UserAnimalPoints>[].obs;
   var isLoading = true.obs;
   String currentUsername = ''; // Add this line
-
   var currentHS = 0.obs;
 
 // In LeaderboardController
@@ -56,12 +56,12 @@ class LeaderboardController extends GetxController {
     //       .toList();
     // });
 
-    socket.on('animalPointsUpdate', (data) {
+    socket.on('animalPointsUpdate', (data) async {
       final rawList = List<Map<String, dynamic>>.from(data)
           .map((item) => UserAnimalPoints.fromJson(item))
           .toList();
-      final orderedList = _reorderLeaderboard(rawList); // Reorder here
-      animalLeaderboard.value = orderedList;
+      final orderedList = _reorderLeaderboard(rawList,true); // Reorder here
+      animalLeaderboard.value = await orderedList;
     });
 
     socket.on('disconnect', (_) {
@@ -120,19 +120,44 @@ class LeaderboardController extends GetxController {
         final List<dynamic> data = json.decode(response.body);
         final rawList = data.map((item) => UserAnimalPoints.fromJson(item)).toList();
 
-        final orderedList = _reorderLeaderboard(rawList); // Reorder here
-        animalLeaderboard.value = orderedList;
+        final orderedList = _reorderLeaderboard(rawList,false); // Reorder here
+
+        animalLeaderboard.value = await orderedList;
+        print("after reorder--$orderedList");
+
+        print("after reorder${animalLeaderboard.value.first.username }");
+
       }
     } catch (e) {
       print('Error fetching animal leaderboard: $e');
     }
   }
 
-  List<UserAnimalPoints> _reorderLeaderboard(List<UserAnimalPoints> list) {
-    final userIndex = list.indexWhere((user) => user.username == currentUsername);
-    if (userIndex == -1) return list;
+  Future<List<UserAnimalPoints>> _reorderLeaderboard(List<UserAnimalPoints> list, bool fromSocket) async {
+    final prefs = await SharedPreferences.getInstance();
+    final uname= prefs.getString(AppConstants.username);
+
+    final userIndex = list.indexWhere((user) => user.username == uname);
+    if (userIndex == -1){
+      print("no user fount match$uname");
+      return list;
+    }
     final currentUser = list.removeAt(userIndex);
     return [currentUser, ...list];
+    // if(fromSocket){
+    //   final prefs = await SharedPreferences.getInstance();
+    //   final uname= prefs.getString(AppConstants.username);
+    //   final userIndex = list.indexWhere((user) => user.username == uname);
+    //   if (userIndex == -1) return list;
+    //   final currentUser = list.removeAt(userIndex);
+    //   return [currentUser, ...list];
+    // }else{
+    //   final userIndex = list.indexWhere((user) => user.username == currentUsername);
+    //   if (userIndex == -1) return list;
+    //   final currentUser = list.removeAt(userIndex);
+    //   return [currentUser, ...list];
+    // }
+
   }
 
   Future<void> updateHighScore( int score) async {
@@ -212,12 +237,15 @@ class LeaderboardController extends GetxController {
         currentUser.value = User.fromJson(data); // Store user data
         currentUsername = currentUser.value.username; // Update username
          currentHS.value=currentUser.value.highestScore;
-        print("User data fetched: ${currentUser.value}");
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(AppConstants.username,  currentUser.value.username);
+
+        print("User data fetched--------: ${currentUser.value}");
       } else {
-        print('Failed to fetch user data: ${response.body}');
+        print('Failed to fetch user data:');
       }
     } catch (e) {
-      print('Error fetching user data: $e');
+      print('Error fetching user data');
     }
   }
 

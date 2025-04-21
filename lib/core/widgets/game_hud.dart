@@ -10,10 +10,9 @@ import 'glass_container.dart';
 class GameHUD extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final controller = Get.find<GameController>();
+    final controller = Get.find<GameController>();//fix here to user get.put
 
     return Obx(() {
-      final gameController = Get.find<GameController>();
       if (controller.gameState.value == GameState.gameOver) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _showGameOverDialog(context, controller);
@@ -38,13 +37,13 @@ class GameHUD extends StatelessWidget {
                         children: [
                           IconButton(
                             icon: Icon(
-                              gameController.gameState.value == GameState.playing
+                              controller.gameState.value == GameState.playing
                                   ? Icons.pause
                                   : Icons.play_arrow,
                               color: Colors.white,
                               size: 40,
                             ),
-                            onPressed: gameController.togglePause,
+                            onPressed: controller.togglePause,
                           ),
                           _buildCompactLivesIndicator(controller),
 

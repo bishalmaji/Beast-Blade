@@ -1,4 +1,6 @@
-  import 'package:clash_duo/screens/splash_screen.dart';
+  import 'package:clash_duo/core/models/user_model.dart';
+import 'package:clash_duo/screens/profile_screen.dart';
+import 'package:clash_duo/screens/splash_screen.dart';
 import 'package:flutter/material.dart';
   import 'package:get/get.dart';
 import 'core/controllers/auth_controller.dart';

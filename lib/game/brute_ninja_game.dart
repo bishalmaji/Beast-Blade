@@ -8,6 +8,7 @@ import 'package:flame/events.dart';
 import 'package:flame/particles.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../utils/vibration_manager.dart';
 import 'components/brute.dart';
 import 'components/knife2.dart';
@@ -201,7 +202,11 @@ class BruteNinjaGame extends FlameGame with PanDetector {
   void _handleBombSlice(Brute fruit, Vector2 position) async {
     fruit.removeFromParent();
     fruits.remove(fruit);
-    VibrationManager.explosion();
+    final prefs = await SharedPreferences.getInstance();
+    bool stat = prefs.getBool('vibrationEnabled') ?? true;
+    if(stat){
+      VibrationManager.explosion();
+    }
 
     // Bomb explosion effect
     add(ParticleSystemComponent(

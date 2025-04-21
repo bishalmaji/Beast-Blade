@@ -1,5 +1,6 @@
 import 'package:clash_duo/core/widgets/loading_bubble.dart';
 import 'package:clash_duo/game/brute_ninja_game.dart';
+import 'package:clash_duo/screens/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
@@ -16,6 +17,7 @@ import 'package:lottie/lottie.dart';
 
 import '../game/game_screen.dart';
 import '../screens/auth_screen.dart';
+import '../screens/otp_screen.dart';
 import '../utils/vibration_manager.dart';
 
 
@@ -45,12 +47,8 @@ class _MainMenu2State extends State<MainMenu2> {
    late MusicController musicController;
   @override
   void initState() {
-    // if(!musicController.isMusicOn.value){
-    //   musicController.isMusicOn.value=true;
-    //   FlameAudio.bgm.play(AppConstants.bgmPath);
-    // }
     musicController= Get.put(MusicController());
-    VibrationManager.init(); // Re-check vibration capabilities
+    VibrationManager.init();
 
     super.initState();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
@@ -86,6 +84,7 @@ class _MainMenu2State extends State<MainMenu2> {
       body: LiquidSwipe(
 
         pages: [
+
           _buildMainMenuPage(size, theme),
           _buildAnimalLeaderboardPage(size, theme),
         ],
@@ -99,26 +98,36 @@ class _MainMenu2State extends State<MainMenu2> {
   Widget _buildMainMenuPage(Size size, ThemeData theme) {
     return Stack(
       children: [
-        //optional
+        // Optional background animation
         Positioned.fill(
           child: Lottie.asset(
-            'assets/anim/bg.json',
+            'assets/anim/home_bg.json',
             fit: BoxFit.cover,
-            // opacity: 0.1,
           ),
         ),
 
-        Column(
-          children: [
-            const Spacer(flex: 2),
-            _buildAnimatedTitle(theme),
-            const Spacer(flex: 3),
-            _buildCircularPlayButton(),
-            const Spacer(flex: 2),
-            _buildGameModeButtons(theme),
-            const Spacer(flex: 1),
-            _buildNavigationIndicator(),
-          ],
+        // Scrollable content
+        SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: size.height,
+            ),
+            child: IntrinsicHeight(
+              child: Column(
+                children: [
+                  const Spacer(flex: 2),
+                  _buildAnimatedTitle(theme),
+                  const Spacer(flex: 3),
+                  _buildCircularPlayButton(),
+                  const Spacer(flex: 2),
+                  _buildGameModeButtons(theme),
+                  const Spacer(flex: 1),
+                  _buildNavigationIndicator(),
+                  const SizedBox(height: 10),
+                ],
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -136,7 +145,7 @@ class _MainMenu2State extends State<MainMenu2> {
               children: [
                 ShadowText(
                   'BRUTE NINJA',
-                  fontSize: 42,
+                  fontSize: 35,
                   shadowColor: AppTheme.accentColor.withOpacity(0.4),
                   textColor: Colors.white,
                   fontWeight: FontWeight.w900,
@@ -267,7 +276,7 @@ class _MainMenu2State extends State<MainMenu2> {
   }
 
   void _startGame(BuildContext context, GameType type) {
-    final controller = Get.find<GameController>();
+    final controller = Get.put(GameController());
     controller.startGame(type);
 
     Navigator.push(
@@ -345,11 +354,15 @@ class _MainMenu2State extends State<MainMenu2> {
                         value: Get.find<MusicController>().isVibrateOn.value,
                         onChanged: (value) =>  Get.find<MusicController>().toggleVibration(),
                       ),),
-                      _buildSettingsTile(
+                      Obx(() => _buildSettingsTile(
                         icon: Icons.speed,
                         label: 'Performance Mode',
-                        value: false, onChanged: (bool ) {  },
-                      ),
+                        value: Get.find<MusicController>().isPerformanceOn.value,
+                        onChanged: (value) => Get.find<MusicController>().togglePerformance(),
+                          // if(value){
+                          //   Get.snackbar("Boost", "Performance mode active");
+                          // }
+                      ),),
                     ]),
                   ],
                 ),
@@ -501,9 +514,11 @@ class _MainMenu2State extends State<MainMenu2> {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.deepPurple.shade800,
+                  Colors.purple,
                   Colors.deepPurple.shade900,
+                  // Colors.deepPurple.shade400,
                 ],
+                transform: GradientRotation(45)
               ),
             ),
           ),
@@ -548,7 +563,7 @@ class _MainMenu2State extends State<MainMenu2> {
               Positioned(
                 top: 95,
                 left: 0,
-                right: 0,
+                right: 5,
                 bottom: 0,
                 child: ListView.builder(
                   padding: EdgeInsets.zero,
@@ -558,7 +573,28 @@ class _MainMenu2State extends State<MainMenu2> {
                     final userHighScore = _leaderboardController.currentHS.value;
                     final userName = _leaderboardController.currentUser.value.username;
 
-                    return _buildAnimalLeaderboardItem(item, index, userHighScore, userName);
+                    return GestureDetector(
+                      onTap: (){
+                        if(userName==item.username){
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => ProfilePage(user: User(username: userName,
+                                highestScore: userHighScore,
+                                userImage: _leaderboardController.currentUser.value.userImage,
+                                animalPoints:_leaderboardController.currentUser.value.animalPoints,
+                                email: _leaderboardController.currentUser.value.email),
+                            )),
+                          );
+                          // Get.to(() =>ProfilePage(user: User(username: userName,
+                          //       highestScore: userHighScore,
+                          //       userImage: _leaderboardController.currentUser.value.userImage,
+                          //       animalPoints:_leaderboardController.currentUser.value.animalPoints,
+                          //       email: _leaderboardController.currentUser.value.email),
+                          // ),);
+
+                        }
+                      },
+                        child: _buildAnimalLeaderboardItem(item, index, userHighScore, userName,userName==item.username));
                   },
                 ),
               ),
@@ -569,7 +605,7 @@ class _MainMenu2State extends State<MainMenu2> {
     });
   }
 
-  Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index, int uHighScore, String userName) {
+  Widget _buildAnimalLeaderboardItem(UserAnimalPoints item, int index, int uHighScore, String userName, bool isCurrentUser) {
 
 
     return Container(
@@ -582,14 +618,14 @@ class _MainMenu2State extends State<MainMenu2> {
         border: 1,
         linearGradient: LinearGradient(
           colors: [
-            Colors.white.withOpacity(0.2),
-            Colors.white.withOpacity(0.05),
+            isCurrentUser?Colors.green.withOpacity(0.5):    Colors.white.withOpacity(0.2),
+            isCurrentUser?Colors.greenAccent.withOpacity(0.2):Colors.white.withOpacity(0.05),
           ],
         ),
         borderGradient: LinearGradient(
           colors: [
-            Colors.white.withOpacity(0.3),
-            Colors.white.withOpacity(0.1),
+            isCurrentUser?Colors.green:Colors.white,
+            isCurrentUser?Colors.greenAccent:Colors.white,
           ],
         ),
         child: Padding(
