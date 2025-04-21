@@ -77,6 +77,10 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           child: Column(
             children: [
               _buildCustomAppBar(),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Text("*Due to a technical issue, your OTP may have been filtered to spam. Please check your spam/junk folder.",style: TextStyle(color: Colors.redAccent),),
+              ),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
