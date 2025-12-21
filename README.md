@@ -1,16 +1,38 @@
-# clash_duo
+# Brute Slice Game 🔪
 
-A new Flutter game project.
+A fast-paced slicing game inspired by Fruit Ninja.
+Instead of fruits, animals, fish, and chickens appear on the screen, which the player slices using swipe gestures.
 
-## Getting Started
+## 🎯 Gameplay
+- Objects (animals, fish, chicken) appear randomly
+- Player slices objects using swipe gestures
+- Score increases based on successful slices
+- Game ends on missed objects or mistakes
 
-This project is a starting point for a Flutter application.
+## 🧠 Features
+- Smooth swipe-based slicing mechanics
+- Animated object movement
+- Real-time score tracking
+- Online leaderboard support
 
-A few resources to get you started if this is your first Flutter project:
+## 🧰 Tech Stack
+### Mobile Game
+- Flutter
+- Dart
+- Custom animations
+- Gesture detection
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+### Backend
+- Node.js
+- Express
+- REST API for leaderboard management
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## 🌐 Backend Usage
+- Game scores are sent to backend API
+- Leaderboard data is stored and retrieved from server
+- Enables competitive gameplay
+
+## 🔧 How to Run
+### Flutter App
+1. Clone the repository
+2. Run
