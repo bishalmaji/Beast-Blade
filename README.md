@@ -36,3 +36,10 @@ Instead of fruits, animals, fish, and chickens appear on the screen, which the p
 ### Flutter App
 1. Clone the repository
 2. Run
+
+## 📚 What I Learned
+- Game development using Flutter
+- Gesture-based interactions
+- Animations and real-time updates
+- Connecting mobile games to backend services
+
