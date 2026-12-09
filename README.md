@@ -1,4 +1,4 @@
-# Brute Slice Game 🔪
+# Beast Blade Game 🔪
 
 A fast-paced slicing game inspired by Fruit Ninja.
 Instead of fruits, animals, fish, and chickens appear on the screen, which the player slices using swipe gestures.

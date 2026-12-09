@@ -146,7 +146,7 @@ class _MainMenu2State extends State<MainMenu2> {
             child: Column(
               children: [
                 ShadowText(
-                  'BRUTE NINJA',
+                  'BEAST BLADE',
                   fontSize: 35,
                   shadowColor: AppTheme.accentColor.withOpacity(0.4),
                   textColor: Colors.white,
@@ -155,7 +155,7 @@ class _MainMenu2State extends State<MainMenu2> {
                 ),
                 SizedBox(height: 10),
                 ShadowText(
-                  'Slice & Dice the Brutes!',
+                  'Master the Blade. Tame the Wild.',
                   fontSize: 18,
                   shadowColor: Colors.black.withOpacity(0.3),
                   textColor: Colors.white70,
@@ -738,7 +738,7 @@ class _MainMenu2State extends State<MainMenu2> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     const Text(
-                      'Brute Ninja Score',
+                      'Beast Blade Score',
                       style: TextStyle(color: Colors.white, fontSize: 12),
                     ),
                     Text(

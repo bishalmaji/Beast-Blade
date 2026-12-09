@@ -19,7 +19,7 @@ import 'core/controllers/music_controller.dart';
     Widget build(BuildContext context) {
       return GetMaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Brute Ninja',
+        title: 'Beast Blade',
         theme: ThemeData(
           primarySwatch: Colors.blue,
         ),
